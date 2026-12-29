@@ -495,6 +495,14 @@ dialog{border-radius:10px;border-color:var(--shell-border);box-shadow:0 12px 50p
    .reading-page{--avatar-display-size:min(var(--reading-avatar-size,64px),20vw)}
    .appbar-left{gap:5px}
  }
+/* Registered fonts and cursors use independent, persistent lists. */
+.appearance-box{border-top:1px solid var(--shell-border);padding-top:15px;display:grid;gap:10px;min-width:0}
+.appearance-box .asset-url{width:100%;min-height:58px;resize:vertical;font-size:12px;overflow-wrap:anywhere}
+.appearance-box .asset-status{font-size:12px;overflow-wrap:anywhere}
+.appearance-box .asset-status:empty{display:none}
+.cursor-test{display:grid;place-items:center;min-height:58px;border:1px dashed var(--shell-border);border-radius:6px;color:var(--muted);font-size:12px}
+html.custom-cursor-active,html.custom-cursor-active *{cursor:var(--custom-cursor,auto)!important}
+.cursor-test,html.custom-cursor-active .cursor-test{cursor:var(--cursor-preview,auto)!important}
 </style>
 </head>
 <body>
@@ -603,14 +611,200 @@ function normalizeCover(c){
   if(out.mode==='photo'&&!out.photo)out.mode='none';
   return out;
 }
+const ASSETS_KEY='umai-log-appearance-assets-v1',assetLimit=40;
+const fontIdPattern=/^font-[a-zA-Z0-9-]{1,80}$/,cursorIdPattern=/^cursor-[a-zA-Z0-9-]{1,80}$/;
+const fontMimeByExt={woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf',otf:'font/otf'};
+function safeHTTPS(value,base){
+  if(typeof value!=='string'||value.length>4096)return '';
+  try{const url=base?new URL(value.trim(),base):new URL(value.trim());return url.protocol==='https:'&&!url.username&&!url.password&&url.href.length<=4096?url.href:''}catch{return ''}
+}
+function validFontData(value){return typeof value==='string'&&value.length<1500000&&/^data:(?:font\/[\w.+-]+|application\/(?:octet-stream|font-woff|x-font-ttf|x-font-opentype));base64,[A-Za-z0-9+/=]+$/i.test(value)}
+function assetName(value,fallback){const name=typeof value==='string'?value.trim().replace(/[\u0000-\u001f\u007f]/g,'').slice(0,100):'';return name||fallback}
+function nameFromAddress(src,fallback){
+  try{const path=new URL(src).pathname.split('/').filter(Boolean).pop()||'';return nameFromFile(decodeURIComponent(path),fallback)}catch{return fallback}
+}
+function nameFromFile(value,fallback){return assetName(String(value||'').replace(/\.(?:woff2?|ttf|otf|cur|ico|png|webp|gif|jpe?g|avif)$/i,'').replace(/[_-]+/g,' '),fallback)}
+function cssURL(src){return 'url('+JSON.stringify(src)+')'}
+function normalizeFontFace(value){
+  if(!isRecord(value))return null;
+  const src=validFontData(value.src)?value.src:safeHTTPS(value.src);
+  if(!src)return null;
+  const out={src};
+  const weight=String(value.weight||'').trim(),style=String(value.style||'').trim(),range=String(value.unicodeRange||'').trim().replace(/\s+/g,' ');
+  if(/^(?:normal|bold|(?:[1-9]\d{0,2}|1000)(?:\s+(?:[1-9]\d{0,2}|1000))?)$/i.test(weight))out.weight=weight;
+  if(/^(?:normal|italic|oblique(?:\s+-?\d+(?:\.\d+)?deg){0,2})$/i.test(style))out.style=style;
+  if(range.length<=3500&&/^(?:U\+[\da-f?]{1,6}(?:-[\da-f]{1,6})?\s*,\s*)*U\+[\da-f?]{1,6}(?:-[\da-f]{1,6})?$/i.test(range))out.unicodeRange=range;
+  return out;
+}
+function normalizeCursorEntry(value){
+  if(!isRecord(value)||!cursorIdPattern.test(value.id||''))return null;
+  const src=typeof value.src==='string'&&value.src.length<=400000&&/^data:image\/(?:png|webp|gif|jpeg|x-icon|vnd\.microsoft\.icon);base64,[A-Za-z0-9+/=]+$/i.test(value.src)?value.src:safeHTTPS(value.src);
+  if(!src)return null;
+  const out={id:value.id,name:assetName(value.name,'사용자 커서'),src};
+  if(Array.isArray(value.hotspot)&&value.hotspot.length===2&&value.hotspot.every(n=>Number.isInteger(n)&&n>=0&&n<=128))out.hotspot=value.hotspot.slice();
+  return out;
+}
+function normalizeAssets(value){
+  const out={fonts:[],cursors:[]};if(!isRecord(value))return out;
+  const seen=new Set();
+  for(const f of (Array.isArray(value.fonts)?value.fonts:[]).slice(0,assetLimit)){
+    if(!isRecord(f)||!fontIdPattern.test(f.id||'')||seen.has(f.id))continue;
+    const faces=(Array.isArray(f.faces)?f.faces:[]).slice(0,1800).map(normalizeFontFace).filter(Boolean);
+    if(faces.length){seen.add(f.id);out.fonts.push({id:f.id,name:assetName(f.name,'사용자 글꼴'),faces})}
+  }
+  for(const c of (Array.isArray(value.cursors)?value.cursors:[]).slice(0,assetLimit)){
+    const item=normalizeCursorEntry(c);if(item&&!seen.has(item.id)){seen.add(item.id);out.cursors.push(item)}
+  }
+  return out;
+}
+function decodeAssets(raw){try{return normalizeAssets(raw?JSON.parse(raw):null)}catch{return normalizeAssets(null)}}
+let rawAssets=null;try{rawAssets=localStorage.getItem(ASSETS_KEY)}catch{}
+let assets=decodeAssets(rawAssets);
+function saveAssets(next){
+  try{
+    if(localStorage.getItem(ASSETS_KEY)!==rawAssets){alert('다른 탭에서 글꼴 또는 커서 목록이 변경됐어요. 새로고침 후 다시 시도해 주세요.');return false}
+    const clean=normalizeAssets(next),encoded=JSON.stringify(clean);localStorage.setItem(ASSETS_KEY,encoded);rawAssets=encoded;assets=clean;return true;
+  }catch(e){storageError(e);return false}
+}
+function addAssets(kind,entries){
+  const next=copy(assets),ids=[];
+  for(const item of entries){
+    const found=next[kind].find(x=>kind==='fonts'?x.name===item.name&&JSON.stringify(x.faces)===JSON.stringify(item.faces):x.src===item.src&&JSON.stringify(x.hotspot||[])===JSON.stringify(item.hotspot||[]));
+    if(found){ids.push(found.id);continue}
+    if(next[kind].length>=assetLimit)throw Error('최대 '+assetLimit+'개까지 등록할 수 있어요. 사용하지 않는 항목을 삭제해 주세요.');
+    next[kind].push(item);ids.push(item.id);
+  }
+  return saveAssets(next)?ids:[];
+}
+function removeAsset(kind,id){
+  if(!assets[kind].some(x=>x.id===id))return false;
+  if(!saveAssets({...assets,[kind]:assets[kind].filter(x=>x.id!==id)}))return false;
+  if(kind==='fonts')removeInstalledFont(id);
+  applyTheme(theme);updateReadingWorkspace(draft?(draftPreview?draft:null):(node()?.type==='page'?node():null));
+  return true;
+}
+function unwrapMarkdownURL(value){return String(value||'').replace(/\[[^\]\r\n]+\]\((https:\/\/[^\s)]+)\)/gi,'$1')}
+function firstCSSURL(value){
+  const match=String(value).match(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/i);
+  return match?{url:(match[1]??match[2]??match[3]).trim(),rest:String(value).slice((match.index||0)+match[0].length)}:null;
+}
+function pastedAddress(value){
+  const text=unwrapMarkdownURL(value).trim(),wrapped=firstCSSURL(text);
+  if(wrapped)return safeHTTPS(wrapped.url);
+  const direct=safeHTTPS(text);if(direct)return direct;
+  const match=text.match(/https:\/\/[^\s"'<>;)]+/i);return match?safeHTTPS(match[0]):'';
+}
+function cssDeclaration(body,key){
+  const m=body.match(new RegExp('(?:^|;)\\s*'+key+'\\s*:\\s*([^;]+)','i'));return m?m[1].trim():'';
+}
+function unquoteFontName(value){
+  let name=String(value||'').trim();
+  if((name.startsWith('"')&&name.endsWith('"'))||(name.startsWith("'")&&name.endsWith("'")))name=name.slice(1,-1);
+  return assetName(name.replace(/\\([0-9a-f]{1,6})\s?/gi,(_,hex)=>{const n=parseInt(hex,16);return n>0&&n<=0x10ffff?String.fromCodePoint(n):''}).replace(/\\(.)/g,'$1'),'');
+}
+function fontsFromCSS(text,base=''){
+  if(typeof text!=='string'||text.length>2500000)throw Error('웹폰트 CSS가 너무 커요.');
+  const groups=new Map(),css=text.replace(/\/\*[\s\S]*?\*\//g,'');
+  for(const match of css.matchAll(/@font-face\s*\{([^{}]*)\}/gi)){
+    const body=match[1],name=unquoteFontName(cssDeclaration(body,'font-family'));if(!name)continue;
+    const urls=[];const srcText=cssDeclaration(body,'src');
+    for(const m of srcText.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi)){
+      const url=safeHTTPS(m[1]??m[2]??m[3],base);if(url)urls.push(url);
+    }
+    const src=urls.find(u=>/\.woff2(?:[?#]|$)/i.test(u))||urls.find(u=>/\.(?:woff|ttf|otf)(?:[?#]|$)/i.test(u))||urls[0];
+    if(!src)continue;
+    const face=normalizeFontFace({src,weight:cssDeclaration(body,'font-weight'),style:cssDeclaration(body,'font-style'),unicodeRange:cssDeclaration(body,'unicode-range')});if(!face)continue;
+    if(!groups.has(name))groups.set(name,[]);const faces=groups.get(name);
+    if(faces.length<1800&&!faces.some(f=>JSON.stringify(f)===JSON.stringify(face)))faces.push(face);
+  }
+  return Array.from(groups,([name,faces])=>({id:makeId('font'),name,faces})).slice(0,assetLimit);
+}
+function fontFaceFor(family,face){
+  const {src,...descriptors}=face;
+  return new FontFace(family,cssURL(src),descriptors);
+}
+async function checkFont(entry){
+  const face=entry.faces.find(f=>!f.unicodeRange)||entry.faces.at(-1);
+  let timeout;try{await Promise.race([fontFaceFor('UmaiFontTest',face).load(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('글꼴을 불러오는 시간이 너무 오래 걸려요.')),12000)})])}finally{clearTimeout(timeout)}
+}
+async function fetchFontCSS(address){
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),12000);
+  try{
+    const res=await fetch(address,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:abort.signal});
+    if(!res.ok)throw Error('웹폰트 주소 응답을 받지 못했어요. ('+res.status+')');
+    const base=safeHTTPS(res.url||address);if(!base)throw Error('HTTPS 웹폰트 주소를 사용해 주세요.');
+    if(/^(?:font\/|application\/(?:font-|x-font-|octet-stream))/i.test(res.headers.get('content-type')||''))return {direct:base};
+    const size=Number(res.headers.get('content-length')||0);if(size>2500000)throw Error('웹폰트 CSS가 너무 커요.');
+    return {text:await res.text(),base};
+  }finally{clearTimeout(timer)}
+}
+async function registerFontFromAddress(value){
+  const text=unwrapMarkdownURL(value).trim();if(!text)throw Error('웹폰트 주소 또는 CSS 코드를 입력해 주세요.');
+  let entries=[];
+  if(/@font-face\s*\{/i.test(text))entries=fontsFromCSS(text);
+  else{
+    const address=pastedAddress(text);if(!address)throw Error('https://로 시작하는 웹폰트 주소를 입력해 주세요.');
+    if(/\.(?:woff2?|ttf|otf)(?:[?#]|$)/i.test(address))entries=[{id:makeId('font'),name:nameFromAddress(address,'웹폰트'),faces:[{src:address}]}];
+    else{
+      let res;try{res=await fetchFontCSS(address)}catch(e){throw Error('웹폰트 CSS를 읽지 못했어요. 사이트가 외부 접근을 제한한다면 직접 WOFF/WOFF2 파일 주소나 글꼴 파일을 사용해 주세요.')}
+      if(res.direct)entries=[{id:makeId('font'),name:nameFromAddress(res.direct,'웹폰트'),faces:[{src:res.direct}]}];
+      else entries=fontsFromCSS(res.text,res.base);
+    }
+  }
+  if(!entries.length)throw Error('글꼴 이름과 파일 주소가 있는 @font-face 규칙을 찾지 못했어요. 직접 글꼴 주소를 사용해 주세요.');
+  if(entries.length>10)throw Error('한 번에 10개 이하의 글꼴이 있는 CSS 주소를 사용해 주세요.');
+  // Validate one representative font file per family without loading every Korean subset.
+  try{await Promise.all(entries.map(checkFont))}catch{throw Error('웹폰트를 불러오지 못했어요. 주소와 외부 접근 허용 여부를 확인해 주세요.')}
+  return entries;
+}
+async function registerFontFile(file){
+  if(!file)throw Error('글꼴 파일을 선택해 주세요.');
+  const ext=file.name.split('.').pop().toLowerCase(),mime=fontMimeByExt[ext];
+  if(!mime||file.size>1024*1024)throw Error('WOFF, WOFF2, TTF, OTF 형식의 1MB 이하 글꼴 파일을 선택해 주세요.');
+  const src=await fileAsDataURL(file,mime),entry={id:makeId('font'),name:nameFromFile(file.name,'사용자 글꼴'),faces:[{src}]};
+  if(!validFontData(src))throw Error('글꼴 파일 형식을 읽지 못했어요.');
+  await checkFont(entry);return [entry];
+}
+function cursorFromAddress(value){
+  const text=unwrapMarkdownURL(value).trim();if(!text)throw Error('커서 CSS 코드 또는 이미지 주소를 입력해 주세요.');
+  const rule=text.match(/\bcursor\s*:\s*([^;]+)/i),source=rule?rule[1]:text,wrapped=firstCSSURL(source);
+  const src=wrapped?safeHTTPS(wrapped.url):pastedAddress(source);
+  if(!src)throw Error('HTTPS 커서 파일 주소를 찾지 못했어요.');
+  const entry={id:makeId('cursor'),name:nameFromAddress(src,'사용자 커서'),src};
+  const point=wrapped?.rest.match(/^\s+(\d{1,3})\s+(\d{1,3})\s*,/);
+  if(point){const hotspot=[Number(point[1]),Number(point[2])];if(hotspot.every(n=>n<=128))entry.hotspot=hotspot}
+  return [entry];
+}
+async function registerCursorFile(file){
+  if(!file||file.size>5*1024*1024)throw Error('5MB 이하의 커서 이미지 파일을 선택해 주세요.');
+  const ext=file.name.split('.').pop().toLowerCase();let src='';
+  if(['cur','ico'].includes(ext)){
+    if(file.size>280000)throw Error('CUR 또는 ICO 파일은 280KB 이하로 선택해 주세요.');
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    if(bytes.length<6||bytes[0]!==0||bytes[1]!==0||![1,2].includes(bytes[2])||bytes[3]!==0)throw Error('올바른 CUR 또는 ICO 파일을 선택해 주세요.');
+    src=await fileAsDataURL(file,'image/x-icon');
+  }else{
+    if(!/^(?:png|webp|gif|jpe?g|avif)$/.test(ext))throw Error('CUR, ICO, PNG, WebP, GIF 또는 JPG 파일을 선택해 주세요.');
+    const url=URL.createObjectURL(file);try{
+      const img=new Image();img.src=url;await img.decode();
+      if(!img.naturalWidth||!img.naturalHeight)throw Error('커서 이미지를 읽지 못했어요.');
+      const scale=Math.min(1,48/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);src=canvas.toDataURL('image/png');
+    }finally{URL.revokeObjectURL(url)}
+  }
+  const entry=normalizeCursorEntry({id:makeId('cursor'),name:nameFromFile(file.name,'사용자 커서'),src});if(!entry)throw Error('커서 파일을 등록하지 못했어요.');return [entry];
+}
+function cursorStyle(entry){return entry?cssURL(entry.src)+(entry.hotspot?' '+entry.hotspot.join(' '):'')+', auto':'auto'}
+
 const stockPalette={themeColor:'#424242',bg:'#f5f5f5',card:'#ffffff',text:'#282828',border:'#dedede',bubbleLeft:'#ffffff',bubbleRight:'#ededed',charColor:'#303030',userColor:'#555555'};
-const defaults={...stockPalette,paletteVersion:1,fontSize:18,nameSize:20,avatarSize:64,lineHeight:1.95,messageGap:28,readingWidth:850,fullReadingWidth:false,layoutVersion:4,paragraphGap:13,sidebarWidth:290,fontFamily:'system-ui',fontData:'',showAvatars:true,backdrop:{...backdropDefaults},siteHeader:{...coverDefaults,mode:'color'}};
+const defaults={...stockPalette,paletteVersion:1,fontSize:18,nameSize:20,avatarSize:64,lineHeight:1.95,messageGap:28,readingWidth:850,fullReadingWidth:false,layoutVersion:4,paragraphGap:13,sidebarWidth:290,fontFamily:'system-ui',fontData:'',cursorId:'',showAvatars:true,backdrop:{...backdropDefaults},siteHeader:{...coverDefaults,mode:'color'}};
 function normalizeTheme(t){
   const out={...defaults};if(typeof t==='string')t={themeColor:t};if(!isRecord(t))return out;
   for(const key of ['themeColor','bg','card','text','border','bubbleLeft','bubbleRight','charColor','userColor'])if(typeof t[key]==='string'&&/^#[0-9a-f]{6}$/i.test(t[key]))out[key]=t[key];
   for(const [key,min,max] of [['fontSize',12,30],['nameSize',12,36],['avatarSize',32,120],['lineHeight',1.2,3],['messageGap',8,64],['readingWidth',420,3000],['paragraphGap',4,32],['sidebarWidth',210,480]])if((typeof t[key]==='number'||(typeof t[key]==='string'&&t[key].trim()!==''))&&Number.isFinite(Number(t[key])))out[key]=Math.min(max,Math.max(min,Number(t[key])));
-  if(['system-ui','serif','sans-serif','monospace','custom'].includes(t.fontFamily))out.fontFamily=t.fontFamily;
-  if(typeof t.fontData==='string'&&/^data:(?:font\/[\w.+-]+|application\/(?:octet-stream|font-woff|x-font-ttf|x-font-opentype));base64,[A-Za-z0-9+/=]+$/i.test(t.fontData)&&t.fontData.length<1500000)out.fontData=t.fontData;
+  if(['system-ui','serif','sans-serif','monospace','custom'].includes(t.fontFamily)||(typeof t.fontFamily==='string'&&fontIdPattern.test(t.fontFamily)))out.fontFamily=t.fontFamily;
+  if(typeof t.cursorId==='string'&&cursorIdPattern.test(t.cursorId))out.cursorId=t.cursorId;
+  if(validFontData(t.fontData))out.fontData=t.fontData;
   if(typeof t.fullReadingWidth==='boolean')out.fullReadingWidth=t.fullReadingWidth;
   if(!out.fontData&&out.fontFamily==='custom')out.fontFamily='system-ui';
   if(typeof t.showAvatars==='boolean')out.showAvatars=t.showAvatars;
@@ -649,7 +843,7 @@ let theme=loadTheme(rawTheme),presets=readJSON(THEME_PRESETS_KEY,{});
 if(!isRecord(presets))presets={};
 let ui=readJSON(UI_KEY,{});
 if(!isRecord(ui))ui={};if(!isRecord(ui.collapsedFolders))ui.collapsedFolders={};
-let selected=data.rootId, draft=null, editDirty=false, dragId=null, mobileOpen=false, sideHidden=ui.sidebarLayoutVersion===1?!!ui.sideHidden:true, toastTimer, activeFont=null, fontVersion=0;
+let selected=data.rootId, draft=null, editDirty=false, dragId=null, mobileOpen=false, sideHidden=ui.sidebarLayoutVersion===1?!!ui.sideHidden:true, toastTimer;
 const root=()=>data.nodes[data.rootId], node=(id=selected)=>own(data.nodes,id)?data.nodes[id]:null;
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4000)}
 function storageError(e){alert('저장하지 못했어요. 브라우저 저장 공간을 확인하거나 백업해 주세요.\n'+(e?.message||''))}
@@ -696,11 +890,24 @@ const readingFamilies={
   'monospace':'"D2Coding", "Cascadia Mono", Consolas, monospace',
   'custom':'UmaiCustom, Pretendard, "Malgun Gothic", system-ui, sans-serif'
 };
+const installedFonts=new Map();
+function removeInstalledFont(id){const old=installedFonts.get(id);if(!old)return;for(const face of old.faces)document.fonts.delete(face);installedFonts.delete(id)}
+function readingFontFor(t){
+  const item=t.fontFamily==='custom'&&t.fontData?{id:'custom',faces:[{src:t.fontData}]}:assets.fonts.find(f=>f.id===t.fontFamily);
+  if(!item)return readingFamilies[t.fontFamily]&&t.fontFamily!=='custom'?readingFamilies[t.fontFamily]:readingFamilies['system-ui'];
+  const family=item.id==='custom'?'UmaiCustom':'Umai_'+item.id.replace(/-/g,'_'),signature=JSON.stringify(item.faces),old=installedFonts.get(item.id);
+  if(old?.signature!==signature){
+    removeInstalledFont(item.id);const faces=[];
+    try{for(const info of item.faces){const face=fontFaceFor(family,info);document.fonts.add(face);faces.push(face)}installedFonts.set(item.id,{signature,faces})}
+    catch(e){for(const face of faces)document.fonts.delete(face);return readingFamilies['system-ui']}
+  }
+  return family+', '+readingFamilies['system-ui'];
+}
 function applyReadingStyles(style,t){
   for(const [k,css] of [['fontSize','--reading-size'],['nameSize','--reading-name-size'],['avatarSize','--reading-avatar-size'],['messageGap','--message-gap'],['paragraphGap','--paragraph-gap']])style.setProperty(css,t[k]+'px');
   style.setProperty('--reading-width',t.fullReadingWidth?'100%':t.readingWidth+'px');
   style.setProperty('--reading-line',t.lineHeight);
-  style.setProperty('--reading-font',readingFamilies[t.fontFamily]||readingFamilies['system-ui']);
+  style.setProperty('--reading-font',readingFontFor(t));
   style.setProperty('--reading-text',readableColor(t.text,t.card));
   style.setProperty('--reading-left-text',readableColor(t.text,t.bubbleLeft));
   style.setProperty('--reading-right-text',readableColor(t.text,t.bubbleRight));
@@ -715,9 +922,9 @@ function applyTheme(t){
   rootStyle.setProperty('--accent-ink',readableColor('#ffffff',t.themeColor));
   applyReadingStyles(rootStyle,t);
   syncSiteHeader(t);
-  if(activeFont){document.fonts.delete(activeFont);activeFont=null}
-  const version=++fontVersion;
-  if(t.fontFamily==='custom'&&t.fontData){try{new FontFace('UmaiCustom','url('+t.fontData+')').load().then(font=>{if(version===fontVersion){activeFont=font;document.fonts.add(font)}}).catch(()=>toast('사용자 글꼴을 불러오지 못했어요.'))}catch(e){console.warn(e)}}
+  const cursor=assets.cursors.find(c=>c.id===t.cursorId);
+  rootStyle.setProperty('--custom-cursor',cursorStyle(cursor));
+  document.documentElement.classList.toggle('custom-cursor-active',!!cursor);
 }
 function storeTheme(t,expectedRaw=rawTheme){
   t=normalizeTheme(migrateTheme(t));
@@ -1327,6 +1534,69 @@ function siteHeaderPicker(initial){
   append(box,el('summary','','사이트 헤더'),controls);box.open=true;refresh();
   return {box,get:()=>normalizeCover({...state,height:height.get()}),set:value=>{generation++;state=normalizeCover(value);refresh()},isBusy:()=>busy};
 }
+const builtinFonts=[['system-ui','시스템 기본'],['serif','명조 계열'],['sans-serif','고딕 계열'],['monospace','고정폭']];
+function fontOptions(t){return [...builtinFonts,...(t.fontData?[['custom','기존 사용자 글꼴']]:[]),...assets.fonts.map(f=>[f.id,f.name])]}
+function cursorOptions(){return [['','기본 마우스 커서'],...assets.cursors.map(c=>[c.id,c.name])]}
+function setOptions(control,options,value,fallback){
+  control.replaceChildren(...options.map(([v,name])=>{const o=el('option','',name);o.value=v;return o}));
+  control.value=options.some(([v])=>v===value)?value:fallback;
+}
+function fontPicker(initial){
+  let legacy=initial.fontData||'',busy=false,generation=0;
+  const box=el('div','appearance-box'),choice=select([],initial.fontFamily),url=el('textarea','asset-url'),file=input('','file'),status=el('p','asset-status muted');
+  url.placeholder='https://… 또는 @font-face / @import 코드';url.rows=2;file.accept='.woff,.woff2,.ttf,.otf';file.hidden=true;
+  const remove=button('글꼴 삭제',()=>{
+    if(busy)return;const id=choice.value;
+    if(id==='custom'){if(!confirm('기존 사용자 글꼴을 삭제할까요?'))return;legacy='';refresh('system-ui');status.textContent='기존 글꼴 삭제는 테마 저장 시 적용돼요.';return}
+    const entry=assets.fonts.find(f=>f.id===id);if(!entry||!confirm('“'+entry.name+'” 글꼴을 목록에서 삭제할까요?'))return;
+    if(removeAsset('fonts',id)){refresh('system-ui');status.textContent='목록에서 삭제했어요.'}
+  },'danger');
+  function update(){remove.disabled=busy||!['custom',...assets.fonts.map(f=>f.id)].includes(choice.value);add.disabled=busy;upload.disabled=busy}
+  function refresh(value=choice.value){setOptions(choice,fontOptions({fontData:legacy}),value,'system-ui');update()}
+  async function addFrom(getEntries){
+    if(busy)return;const version=dialogVersion,revision=generation;busy=true;update();status.textContent='글꼴 확인 중…';
+    try{
+      const entries=await getEntries();if(version!==dialogVersion||revision!==generation||!$('dialog').open)return;
+      const ids=addAssets('fonts',entries);if(!ids.length){status.textContent='글꼴 목록을 저장하지 못했어요.';return}
+      refresh(ids[0]);url.value='';status.textContent=entries.map(f=>f.name).join(', ')+' 등록 완료 · 목록에 저장됐어요.';
+    }catch(e){if(version===dialogVersion&&revision===generation)status.textContent=e?.message||'글꼴을 등록하지 못했어요.'}
+    finally{busy=false;file.value='';if(version===dialogVersion)update()}
+  }
+  const add=button('주소 추가',()=>addFrom(()=>registerFontFromAddress(url.value)),'primary'),upload=button('글꼴 파일 추가',()=>{if(!busy)file.click()});
+  file.addEventListener('change',()=>{if(file.files[0])addFrom(()=>registerFontFile(file.files[0]))});choice.addEventListener('change',update);
+  append(box,field('본문 글꼴',choice),field('웹폰트 주소',url),append(el('div','row wrap'),add,upload,remove,file),status);
+  refresh(initial.fontFamily);
+  return {box,get:()=>choice.value,getLegacy:()=>legacy,isBusy:()=>busy,set:t=>{generation++;legacy=t.fontData||'';refresh(t.fontFamily);status.textContent=''}};
+}
+function cursorPicker(initial){
+  let busy=false,generation=0;
+  const box=el('div','appearance-box'),choice=select([],initial.cursorId),url=el('textarea','asset-url'),file=input('','file'),status=el('p','asset-status muted'),preview=el('div','cursor-test','여기에 마우스를 올려 테스트');
+  url.placeholder='* { cursor: url(https://…/cursor.cur), auto !important; }';url.rows=2;file.accept='.cur,.ico,.png,.webp,.gif,.jpg,.jpeg,.avif';file.hidden=true;
+  const remove=button('커서 삭제',()=>{
+    if(busy)return;const entry=assets.cursors.find(c=>c.id===choice.value);if(!entry||!confirm('“'+entry.name+'” 커서를 목록에서 삭제할까요?'))return;
+    if(removeAsset('cursors',entry.id)){refresh('');status.textContent='목록에서 삭제했어요.'}
+  },'danger');
+  function update(){
+    const entry=assets.cursors.find(c=>c.id===choice.value);preview.style.setProperty('--cursor-preview',cursorStyle(entry));
+    remove.disabled=busy||!entry;add.disabled=busy;upload.disabled=busy;
+  }
+  function refresh(value=choice.value){setOptions(choice,cursorOptions(),value,'');update()}
+  async function addFrom(getEntries){
+    if(busy)return;const version=dialogVersion,revision=generation;busy=true;update();status.textContent='커서 등록 중…';
+    try{
+      const entries=await getEntries();if(version!==dialogVersion||revision!==generation||!$('dialog').open)return;
+      const ids=addAssets('cursors',entries);if(!ids.length){status.textContent='커서 목록을 저장하지 못했어요.';return}
+      refresh(ids[0]);url.value='';status.textContent=entries[0].name+' 등록 완료 · 아래 영역에서 확인해 주세요.';
+    }catch(e){if(version===dialogVersion&&revision===generation)status.textContent=e?.message||'커서를 등록하지 못했어요.'}
+    finally{busy=false;file.value='';if(version===dialogVersion)update()}
+  }
+  const add=button('주소·코드 추가',()=>addFrom(()=>cursorFromAddress(url.value)),'primary'),upload=button('커서 파일 추가',()=>{if(!busy)file.click()});
+  choice.addEventListener('change',update);file.addEventListener('change',()=>{if(file.files[0])addFrom(()=>registerCursorFile(file.files[0]))});
+  append(box,field('마우스 커서',choice),field('커서 CSS 코드 또는 주소',url),append(el('div','row wrap'),add,upload,remove,file),preview,el('p','small muted','외부 이미지 접근을 제한하는 사이트의 주소는 기본 커서로 보일 수 있어요.'),status);
+  refresh(initial.cursorId);
+  return {box,get:()=>choice.value,isBusy:()=>busy,set:t=>{generation++;refresh(t.cursorId);status.textContent=''}};
+}
+
 function readingDialog(){
   const baseline=rawTheme,settings=el('div','reading-controls'),temp=copy(theme),preview=el('div','reading-sample'),full=input('','checkbox');full.checked=temp.fullReadingWidth;
   function sampleMessage(name,message,right=false){return append(el('div','sample-message'+(right?' right':'')),temp.showAvatars?avatar(name,''):null,append(el('div','sample-copy'),el('div','sample-name',name),append(el('div','sample-bubble'),renderReadingText(message))))}
@@ -1335,7 +1605,7 @@ function readingDialog(){
   const widthControl=controls.find(c=>c.key==='readingWidth');
   function syncWidth(){temp.fullReadingWidth=full.checked;widthControl.setDisabled(full.checked);applyReadingStyles(preview.style,temp)}
   full.addEventListener('change',syncWidth);syncWidth();
-  const font=select([['system-ui','기본 고딕'],['serif','명조'],['sans-serif','고딕'],['monospace','고정폭'],...(theme.fontData?[['custom','사용자 글꼴']]:[])],theme.fontFamily);
+  const font=select(fontOptions(temp));setOptions(font,fontOptions(temp),temp.fontFamily,'system-ui');
   font.addEventListener('change',()=>{temp.fontFamily=font.value;applyReadingStyles(preview.style,temp)});
   applyReadingStyles(preview.style,temp);
   function save(){
@@ -1348,36 +1618,28 @@ function readingDialog(){
   showDialog('읽기 설정',[append(el('label','row'),full,el('span','','화면 전체 너비 사용')),settings,field('본문 글꼴',font),el('div','field-label','미리보기'),preview],[button('추천 설정',()=>{for(const c of controls){c.set(defaults[c.key]);temp[c.key]=defaults[c.key]}full.checked=defaults.fullReadingWidth;syncWidth()},'ghost'),cancelButton(),button('저장',save,'primary')]);
 }
 function themeDialog(){
-  const baseline=rawTheme;let temp=copy(theme),fontBusy=false,fontGeneration=0;
+  const baseline=rawTheme;let temp=copy(theme);
   const headerPicker=siteHeaderPicker(temp.siteHeader),fullWidth=input('','checkbox');fullWidth.checked=temp.fullReadingWidth;
   const colors=el('div','theme-grid'),settings=el('div','theme-settings'),presetName=input(),presetSelect=select([['','저장된 테마 선택'],...Object.keys(presets).sort().map(k=>[k,k])]);
   const colorFields=[['themeColor','포인트'],['bg','전체 배경색'],['card','로그 본문 배경색'],['text','본문 글자'],['border','테두리'],['bubbleLeft','캐릭터 말풍선'],['bubbleRight','유저 말풍선'],['charColor','캐릭터 이름'],['userColor','유저 이름']].map(([k,v])=>colorControl(k,v,temp));colorFields.forEach(c=>colors.append(c.element));
-  const font=select([['system-ui','시스템 기본'],['serif','명조 계열'],['sans-serif','고딕 계열'],['monospace','고정폭'],['custom','사용자 글꼴']],temp.fontFamily),fontFile=input('','file');fontFile.accept='.woff,.woff2,.ttf,.otf';fontFile.hidden=true;
-  const fontLabel=el('span','small muted',temp.fontData?'사용자 글꼴 등록됨':'등록된 사용자 글꼴 없음'),showAvatar=el('input');showAvatar.type='checkbox';showAvatar.checked=temp.showAvatars;
+  const fonts=fontPicker(temp),cursors=cursorPicker(temp),showAvatar=el('input');showAvatar.type='checkbox';showAvatar.checked=temp.showAvatars;
   const rangeFields=[...readingNumbers,['sidebarWidth','사이드바 너비',210,480,1,'px']].map(spec=>{const c=numericSetting(spec,temp[spec[0]]);settings.append(c.element);return c});
   const widthRange=rangeFields.find(x=>x.key==='readingWidth');
   function syncFullWidth(){widthRange.setDisabled(fullWidth.checked)}
   fullWidth.addEventListener('change',syncFullWidth);syncFullWidth();
   function collect(){
-    if(headerPicker.isBusy()||fontBusy)throw Error('이미지 또는 글꼴 파일 처리가 끝난 후 저장해 주세요.');
-    const next={...temp,fullReadingWidth:fullWidth.checked,fontFamily:font.value,showAvatars:showAvatar.checked};
+    if(headerPicker.isBusy()||fonts.isBusy()||cursors.isBusy())throw Error('이미지, 글꼴 또는 커서 등록이 끝난 후 저장해 주세요.');
+    const next={...temp,fullReadingWidth:fullWidth.checked,fontFamily:fonts.get(),fontData:fonts.getLegacy(),cursorId:cursors.get(),showAvatars:showAvatar.checked};
     for(const c of colorFields)next[c.key]=c.value.value;
     rangeFields.forEach(x=>next[x.key]=x.get());next.siteHeader=headerPicker.get();
     return normalizeTheme(next);
   }
   function populate(t){
-    fontGeneration++;temp=normalizeTheme(migrateTheme(t));headerPicker.set(temp.siteHeader);
+    if(fonts.isBusy()||cursors.isBusy()||headerPicker.isBusy())return toast('파일 등록이 끝난 후 변경해 주세요.');
+    const legacy=fonts.getLegacy();temp=normalizeTheme(migrateTheme(t));if(!temp.fontData)temp.fontData=legacy;headerPicker.set(temp.siteHeader);
     colorFields.forEach(c=>c.value.value=temp[c.key]);rangeFields.forEach(x=>x.set(temp[x.key]));
-    fullWidth.checked=temp.fullReadingWidth;syncFullWidth();font.value=temp.fontFamily;showAvatar.checked=temp.showAvatars;fontLabel.textContent=temp.fontData?'사용자 글꼴 등록됨':'등록된 사용자 글꼴 없음';
+    fullWidth.checked=temp.fullReadingWidth;syncFullWidth();fonts.set(temp);cursors.set(temp);showAvatar.checked=temp.showAvatars;
   }
-  fontFile.addEventListener('change',async()=>{
-    if(fontBusy||!fontFile.files[0])return;const version=dialogVersion,generation=fontGeneration;fontBusy=true;
-    try{
-      const file=fontFile.files[0];const ext=file.name.split('.').pop().toLowerCase(),mime=({woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf',otf:'font/otf'})[ext];
-      if(!mime||file.size>1024*1024)throw Error('WOFF, WOFF2, TTF, OTF 형식의 1MB 이하 글꼴을 선택해 주세요.');
-      const dataURL=await fileAsDataURL(file,mime);await new FontFace('UmaiTestFont','url('+dataURL+')').load();if(version!==dialogVersion||generation!==fontGeneration||!$('dialog').open)return;temp.fontData=dataURL;font.value='custom';fontLabel.textContent='사용자 글꼴 등록됨';
-    }catch(e){toast(e.message)}finally{fontBusy=false;fontFile.value=''}
-  });
   function updatePresets(){const current=presetSelect.value;presetSelect.replaceChildren(...[el('option','','저장된 테마 선택'),...Object.keys(presets).sort().map(k=>{const o=el('option','',k);o.value=k;return o})]);presetSelect.firstChild.value='';presetSelect.value=own(presets,current)?current:''}
   function persistPresets(next){try{localStorage.setItem(THEME_PRESETS_KEY,JSON.stringify(next));presets=next;updatePresets();return true}catch(e){storageError(e);return false}}
   presetName.placeholder='테마 이름';
@@ -1387,10 +1649,10 @@ function themeDialog(){
     colorFields.forEach(c=>c.value.value=stockPalette[c.key]);
     try{headerPicker.set({...headerPicker.get(),color:coverDefaults.color})}catch(e){toast(e.message)}
   },'ghost');
-  showDialog('테마 설정',[headerPicker.box,presetBox,append(el('div','row'),resetColors),colors,append(el('label','row'),fullWidth,el('span','','화면 전체 너비 사용')),settings,field('본문 글꼴',font),append(el('div','row wrap'),fontFile,fontLabel,button('글꼴 등록',()=>fontFile.click()),button('글꼴 삭제',()=>{fontGeneration++;temp.fontData='';if(font.value==='custom')font.value='system-ui';fontLabel.textContent='등록된 사용자 글꼴 없음'},'danger')),append(el('label','row'),showAvatar,el('span','','프로필 이미지 표시'))],[button('기본값',()=>populate(defaults),'ghost'),cancelButton(),button('저장',()=>{try{if(storeTheme(collect(),baseline)){closeDialog();if(!draft)renderMain({keepScroll:true});else updateReadingWorkspace(draftPreview?draft:null);toast('테마 설정을 저장했어요.')}}catch(e){toast(e.message)}},'primary')]);
+  showDialog('테마 설정',[headerPicker.box,presetBox,append(el('div','row'),resetColors),colors,append(el('label','row'),fullWidth,el('span','','화면 전체 너비 사용')),settings,fonts.box,cursors.box,append(el('label','row'),showAvatar,el('span','','프로필 이미지 표시'))],[button('기본값',()=>populate(defaults),'ghost'),cancelButton(),button('저장',()=>{try{if(storeTheme(collect(),baseline)){closeDialog();if(!draft)renderMain({keepScroll:true});else updateReadingWorkspace(draftPreview?draft:null);toast('테마 설정을 저장했어요.')}}catch(e){toast(e.message)}},'primary')]);
 }
 function downloadJSON(value,name){const blob=new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function exportBackup(){const date=new Date().toISOString().slice(0,10);if(brokenData){downloadJSON(rawData||'', 'umai-log-recovery-'+date+'.json');return}downloadJSON({version:2,app:'Umai Log',exportedAt:new Date().toISOString(),data,theme,themePresets:presets,ui:{collapsedFolders:ui.collapsedFolders}},'umai-log-backup-'+date+'.json');toast('백업 파일을 만들었어요.')}
+function exportBackup(){const date=new Date().toISOString().slice(0,10);if(brokenData){downloadJSON(rawData||'', 'umai-log-recovery-'+date+'.json');return}downloadJSON({version:2,app:'Umai Log',exportedAt:new Date().toISOString(),data,theme,appearanceAssets:assets,themePresets:presets,ui:{collapsedFolders:ui.collapsedFolders}},'umai-log-backup-'+date+'.json');toast('백업 파일을 만들었어요.')}
 function backupDialog(){
   const file=input('','file');file.accept='.json,application/json';const err=el('p','danger');err.setAttribute('role','alert');
   const restore=button('백업 복원',async()=>{
@@ -1405,7 +1667,8 @@ function backupDialog(){
       if(localStorage.getItem(STORAGE_KEY)!==rawData)throw Error('다른 탭에서 기록이 변경되었어요. 새로고침 후 다시 시도해 주세요.');
       const encoded=JSON.stringify(next);localStorage.setItem(STORAGE_KEY,encoded);rawData=encoded;data=next;brokenData=false;
       let extrasOkay=true;
-      if(parsed?.theme)extrasOkay=storeTheme(parsed.theme)&&extrasOkay;
+      if(isRecord(parsed?.appearanceAssets)){extrasOkay=saveAssets(parsed.appearanceAssets)&&extrasOkay;for(const id of installedFonts.keys())if(id!=='custom'&&!assets.fonts.some(f=>f.id===id))removeInstalledFont(id)}
+      if(parsed?.theme)extrasOkay=storeTheme(parsed.theme)&&extrasOkay;else applyTheme(theme);
       if(isRecord(parsed?.themePresets)){try{localStorage.setItem(THEME_PRESETS_KEY,JSON.stringify(parsed.themePresets));presets=parsed.themePresets}catch{extrasOkay=false}}
       ui.collapsedFolders=isRecord(parsed?.ui?.collapsedFolders)?parsed.ui.collapsedFolders:{};
       closeEdit();selected=data.rootId;$('search').value='';saveUI();closeDialog();renderTree();renderMain();toast(extrasOkay?'백업을 복원했어요.':'기록은 복원했지만 디자인 설정의 일부를 복원하지 못했어요.');
@@ -1435,6 +1698,12 @@ $('resizeHandle').addEventListener('pointerdown',e=>{
 $('dialog').addEventListener('cancel',()=>{dialogVersion++});
 window.addEventListener('beforeunload',e=>{if(editDirty){e.preventDefault();e.returnValue=''}});
 window.addEventListener('storage',e=>{
+  if(e.key===ASSETS_KEY&&e.newValue!==rawAssets){
+    rawAssets=e.newValue;assets=decodeAssets(rawAssets);
+    for(const id of installedFonts.keys())if(id!=='custom'&&!assets.fonts.some(f=>f.id===id))removeInstalledFont(id);
+    applyTheme(theme);if(!draft)renderMain({keepScroll:true});else updateReadingWorkspace(draftPreview?draft:null);
+    if($('dialog').open)toast('다른 탭에서 글꼴 또는 커서 목록이 변경됐어요. 설정창을 다시 열어 주세요.');
+  }
   if(e.key===STORAGE_KEY&&e.newValue!==rawData)toast('다른 탭에서 기록이 변경됐어요. 저장 전 새로고침해 주세요.');
   if(e.key===THEME_KEY&&e.newValue!==rawTheme){
     rawTheme=e.newValue;theme=loadTheme(rawTheme);applyTheme(theme);
