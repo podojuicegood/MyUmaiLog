@@ -813,15 +813,6 @@ function normalizeTheme(t){
   out.siteHeader=normalizeCover(t.siteHeader??defaults.siteHeader);
   return out;
 }
-function migrateMonotonePalette(value){
-  // Reset the active pre-update theme colors once, retaining dimensions, fonts and images.
-  // Later color changes remain saved, and a deliberately loaded preset can still be used.
-  if(!isRecord(value))return typeof value==='string'?{...stockPalette,paletteVersion:1}:value;
-  if(value.paletteVersion===1)return value;
-  const next={...value,...stockPalette,paletteVersion:1};
-  if(isRecord(value.siteHeader))next.siteHeader={...value.siteHeader,color:coverDefaults.color};
-  return next;
-}
 function migrateTheme(value){
   if(!isRecord(value)||value.layoutVersion===4)return value;
   const next={...value,layoutVersion:4},w=Number(value.readingWidth);
@@ -837,7 +828,7 @@ function decodeTheme(raw){
   if(!raw)return null;
   try{return JSON.parse(raw)}catch{return /^#[0-9a-f]{6}$/i.test(raw)?raw:null}
 }
-function loadTheme(raw){return normalizeTheme(migrateTheme(migrateMonotonePalette(decodeTheme(raw))))}
+function loadTheme(raw){return normalizeTheme(migrateTheme(decodeTheme(raw)))}
 let rawTheme=null;try{rawTheme=localStorage.getItem(THEME_KEY)}catch{}
 let theme=loadTheme(rawTheme),presets=readJSON(THEME_PRESETS_KEY,{});
 if(!isRecord(presets))presets={};
@@ -1644,12 +1635,7 @@ function themeDialog(){
   function persistPresets(next){try{localStorage.setItem(THEME_PRESETS_KEY,JSON.stringify(next));presets=next;updatePresets();return true}catch(e){storageError(e);return false}}
   presetName.placeholder='테마 이름';
   const presetBox=append(el('div','field'),el('span','field-label','테마 프리셋'),append(el('div','row'),presetSelect,button('불러오기',()=>{if(own(presets,presetSelect.value))populate(presets[presetSelect.value])}),button('삭제',()=>{const k=presetSelect.value;if(!own(presets,k)||!confirm('프리셋을 삭제할까요?'))return;const next=copy(presets);delete next[k];persistPresets(next)},'danger')),append(el('div','row'),presetName,button('프리셋 저장',()=>{if(headerPicker.isBusy())return toast('헤더 이미지 처리가 끝난 후 저장해 주세요.');const k=presetName.value.trim();if(!k||['__proto__','constructor','prototype'].includes(k))return toast('테마 이름을 입력해 주세요.');if(own(presets,k)&&!confirm('같은 이름의 프리셋을 덮어쓸까요?'))return;let current;try{current=collect()}catch(e){return toast(e.message)}const next={...presets,[k]:current};if(persistPresets(next)){presetName.value='';presetSelect.value=k;toast('프리셋을 저장했어요.')}})));
-  const resetColors=button('모노톤 색상 적용',()=>{
-    if(headerPicker.isBusy())return toast('헤더 이미지 처리가 끝난 후 적용해 주세요.');
-    colorFields.forEach(c=>c.value.value=stockPalette[c.key]);
-    try{headerPicker.set({...headerPicker.get(),color:coverDefaults.color})}catch(e){toast(e.message)}
-  },'ghost');
-  showDialog('테마 설정',[headerPicker.box,presetBox,append(el('div','row'),resetColors),colors,append(el('label','row'),fullWidth,el('span','','화면 전체 너비 사용')),settings,fonts.box,cursors.box,append(el('label','row'),showAvatar,el('span','','프로필 이미지 표시'))],[button('기본값',()=>populate(defaults),'ghost'),cancelButton(),button('저장',()=>{try{if(storeTheme(collect(),baseline)){closeDialog();if(!draft)renderMain({keepScroll:true});else updateReadingWorkspace(draftPreview?draft:null);toast('테마 설정을 저장했어요.')}}catch(e){toast(e.message)}},'primary')]);
+  showDialog('테마 설정',[headerPicker.box,presetBox,colors,append(el('label','row'),fullWidth,el('span','','화면 전체 너비 사용')),settings,fonts.box,cursors.box,append(el('label','row'),showAvatar,el('span','','프로필 이미지 표시'))],[button('기본값',()=>populate(defaults),'ghost'),cancelButton(),button('저장',()=>{try{if(storeTheme(collect(),baseline)){closeDialog();if(!draft)renderMain({keepScroll:true});else updateReadingWorkspace(draftPreview?draft:null);toast('테마 설정을 저장했어요.')}}catch(e){toast(e.message)}},'primary')]);
 }
 function downloadJSON(value,name){const blob=new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportBackup(){const date=new Date().toISOString().slice(0,10);if(brokenData){downloadJSON(rawData||'', 'umai-log-recovery-'+date+'.json');return}downloadJSON({version:2,app:'Umai Log',exportedAt:new Date().toISOString(),data,theme,appearanceAssets:assets,themePresets:presets,ui:{collapsedFolders:ui.collapsedFolders}},'umai-log-backup-'+date+'.json');toast('백업 파일을 만들었어요.')}
