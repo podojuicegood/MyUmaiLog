@@ -7,11 +7,11 @@
 <title>Umai Log</title>
 <style>
 :root {
-  --theme-color:#aa6c88; --bg:#fffafb; --card-bg:#fff; --text:#3e3039; --line:#eadde4;
-  --bubble-left-bg:#fff; --bubble-right-bg:#f4e2eb; --muted:color-mix(in srgb,var(--text) 62%,var(--bg));
+  --theme-color:#596c50; --bg:#faf9f6; --card-bg:#fff; --text:#30362e; --line:#e4e4dd;
+  --bubble-left-bg:#fff; --bubble-right-bg:#edf0e8; --muted:color-mix(in srgb,var(--text) 62%,var(--bg));
   --panel:color-mix(in srgb,var(--bg) 91%,var(--theme-color)); --hover:color-mix(in srgb,var(--theme-color) 10%,var(--card-bg));
   --danger:#b83e55; --side-width:290px; --reading-width:760px; --reading-size:18px; --reading-line:1.95; --message-gap:28px; --paragraph-gap:13px;
-  --char-color:#8b5e77; --user-color:#9e5576; --reading-font:inherit; --radius:12px;
+  --char-color:#4f6050; --user-color:#566a4d; --reading-font:inherit; --radius:12px;
 }
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Inter,Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button,input,select,textarea{outline-color:var(--theme-color)}
@@ -292,6 +292,133 @@ dialog{width:min(520px,calc(100vw - 24px));max-height:88dvh;border:1px solid var
 @container(max-width:690px){.sticker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(max-width:350px){.sticker-grid{grid-template-columns:1fr;gap:20px}}
 @media(max-width:445px){.sticker-art .sticker-title{font-size:20px}.log-open .log-detail{font-size:10px}.library-shell{padding-inline:16px}}
+/* One quiet editorial workspace — artwork supplies the personality. */
+:root{
+  --shell-border:color-mix(in srgb,var(--text) 14%,var(--bg));
+  --shell-muted:color-mix(in srgb,var(--text) 74%,var(--bg));
+  --panel:color-mix(in srgb,var(--bg) 96%,var(--text));
+  --hover:color-mix(in srgb,var(--theme-color) 8%,var(--bg));
+  --radius:6px;
+  --gutter:clamp(24px,3.8vw,56px);
+  --accent-ink:#fff;
+}
+body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;font-size:14px;letter-spacing:-.012em}
+button{border:1px solid var(--shell-border);border-radius:6px;font-weight:550;min-height:34px;background:transparent}
+button:hover{background:var(--hover)}
+button.primary{background:var(--theme-color);border-color:var(--theme-color);color:var(--accent-ink);font-weight:650}
+button.ghost,button.icon-btn{border-color:transparent;background:transparent}
+button.ghost:hover,button.icon-btn:hover{background:var(--hover)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--theme-color);outline-offset:2px}
+.appbar{background:var(--bg);padding:10px var(--gutter);min-height:60px;gap:24px;border-color:var(--shell-border)}
+.appbar-left{gap:12px}
+#showSide{width:34px;height:34px;min-height:34px}
+.brand-home{font-family:inherit;font-weight:750;letter-spacing:-.055em;font-size:18px;line-height:1.35}
+.app-crumbs{font-size:13px;gap:5px}
+.app-crumbs .current-crumb{font-weight:600}
+.appbar-right{gap:10px}
+.appbar #toolbar{gap:6px;flex-wrap:wrap}
+.appbar #toolbar button{min-height:34px;padding:7px 12px;font-size:13px;letter-spacing:-.02em}
+.appbar #toolbar .segmented{background:var(--panel);border:1px solid var(--shell-border);padding:2px;gap:1px;border-radius:6px}
+.appbar #toolbar .segmented button{min-height:29px;padding:5px 10px;border-radius:4px}
+.appbar #toolbar .segmented button[aria-pressed=true]{background:var(--card-bg);box-shadow:none;color:var(--text);font-weight:700}
+.appbar #toolbar .icon-btn{padding:5px 7px}
+.app .app-body .sidebar{background:var(--bg);border-right:1px solid var(--shell-border);padding:22px 12px 14px;gap:9px}
+.app[data-view=folder] .sidebar .sidebar-actions{display:none}
+.sidebar .sidebar-actions{margin:0 1px 5px}
+.sidebar .sidebar-actions button{background:transparent;border-color:var(--shell-border);padding:6px 5px}
+.sidebar .searchbox input{background:transparent!important;border-radius:6px!important}
+.sidebar .section-heading{border-top:0;margin-top:8px;color:var(--shell-muted)}
+.sidebar .tree-item{border-radius:5px}
+.sidebar .tree-item.active{background:var(--hover);color:var(--text)}
+.sidebar .tree-name{font-weight:500}
+.sidebar .tree-item.active .tree-name{font-weight:700}
+.sidebar .sidebar-foot button{font-weight:500}
+.tree-icon,.log-icon{display:inline-block;color:var(--shell-muted);flex:none;width:16px;text-align:center}
+.ui-folder,.ui-page{position:relative;font-size:0}
+.ui-folder{width:16px;height:12px;border:1.4px solid currentColor;border-radius:2px;margin-top:2px}
+.ui-folder:before{content:"";position:absolute;top:-5px;left:-1.4px;width:7px;height:4px;border:1.4px solid currentColor;border-bottom:0;border-radius:2px 2px 0 0}
+.ui-page{width:13px;height:16px;border:1.4px solid currentColor;border-radius:2px}
+.ui-page:before,.ui-page:after{content:"";position:absolute;left:2.5px;right:2.5px;border-top:1px solid currentColor;top:5px}
+.ui-page:after{top:9px}
+.custom-symbol{width:18px;line-height:1.2}
+.library-shell{max-width:1600px;padding:44px var(--gutter) 72px}
+.library-heading{display:grid;gap:6px;align-items:start;margin:0 0 34px;padding:0}
+.library-heading h1,.reading-workspace .reading-page h1{font-family:inherit;font-size:clamp(28px,3vw,35px);font-weight:730;line-height:1.35;letter-spacing:-.045em;margin:0}
+.library-heading .page-meta,.reading-workspace .page-meta{font-size:12px;line-height:1.6;color:var(--shell-muted)}
+.library-section{margin:0 0 40px}
+.library-section h2{font-size:14px;font-weight:650;letter-spacing:-.025em;color:var(--text);margin:0 0 16px;padding:0}
+.sticker-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 22px}
+.sticker-card{min-width:0;position:relative}
+.sticker-open{display:block;min-height:0}
+.sticker-art{aspect-ratio:2/1;display:grid;place-items:center;position:relative;border:1px solid color-mix(in srgb,var(--label-ink) 14%,transparent);border-radius:3px;overflow:hidden;padding:0;transition:filter .12s}
+.sticker-art.has-image{background:transparent;border:1px solid var(--shell-border)}
+.sticker-open .sticker-art{transform:none}
+.sticker-open:hover .sticker-art{transform:none;filter:brightness(.975)}
+.sticker-art .folder-mark{width:48px;height:33px;position:relative;border:1.4px solid currentColor;border-radius:3px;opacity:.64}
+.sticker-art .folder-mark:before{content:"";position:absolute;left:-1.4px;top:-9px;width:19px;height:8px;border:1.4px solid currentColor;border-bottom:0;border-radius:3px 3px 0 0}
+.sticker-art .custom-folder-mark{font-size:30px;line-height:1}
+.sticker-open .sticker-info{min-width:0;padding:11px 31px 0 0;display:grid;gap:4px;text-align:left}
+.sticker-info strong{font-weight:650;font-size:14px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sticker-info span{color:var(--shell-muted);font-size:11px;line-height:1.45}
+.sticker-card .sticker-menu{position:absolute;right:0;bottom:9px;min-height:29px;min-width:29px;padding:4px 6px;border-radius:5px}
+.sticker-preview-name{font-size:13px;font-weight:650;margin-top:8px;text-align:left}
+.folder-log-list{border-top:1px solid var(--shell-border)}
+.folder-log-row{gap:7px;padding:0}
+.folder-log-row .log-open{padding:14px 5px;gap:12px;border-radius:0}
+.log-open .log-label{font-weight:550}
+.folder-log-row .icon-btn{min-width:29px;padding:5px}
+.library-empty{color:var(--shell-muted);border:0;border-top:1px solid var(--shell-border);padding:23px 0;text-align:left;font-size:13px;line-height:1.7}
+.workspace.mood-surface[data-mood="paper"],.mood-surface[data-mood="paper"]{background-color:var(--bg);background-image:none}
+.mood-surface[data-mood="sky"]{background-color:#e7edef;background-image:none}
+.mood-surface[data-mood="meadow"]{background-color:#e9ede3;background-image:none}
+.mood-surface[data-mood="rose"]{background-color:#f2e9e9;background-image:none}
+.reading-cover.cover-color{background-image:none}
+.reading-workspace .reading-inner{padding-top:44px}
+.reading-workspace .reading-page .page-header{margin-bottom:32px;padding-bottom:22px}
+.reading-workspace .reading-page .page-meta{color:var(--reading-meta,var(--shell-muted));margin-top:8px}
+.reading-page .novel-name:before{display:none}
+.reading-page .novel-name{font-size:13px;margin-bottom:13px}
+.reading-page .chat-bubble{border-radius:5px 11px 11px 11px;border-color:var(--line)}
+.reading-page .chat-row.right .chat-bubble{border-radius:11px 5px 11px 11px}
+.reading-page .chat-row.system .chat-bubble,.reading-page .novel-block.system .novel-content{background:color-mix(in srgb,var(--card-bg) 94%,var(--theme-color));border-radius:5px}
+.edit-shell{max-width:calc(max(var(--reading-width),840px) + 140px);padding:38px var(--gutter) 64px;gap:0}
+.edit-card{background:transparent;border:0;border-bottom:1px solid var(--shell-border);border-radius:0;padding:24px 0;gap:14px}
+.edit-card:first-child{padding-top:0}
+.edit-card:last-child{border-bottom:0}
+.edit-card h2{font-size:15px;font-weight:650}
+.edit-message{border-radius:6px;background:var(--bg);border-color:var(--shell-border)}
+dialog{border-radius:10px;border-color:var(--shell-border);box-shadow:0 12px 50px #1a201c22}
+.dialog-head,.dialog-actions{border-color:var(--shell-border)}
+.dialog-head h2{font-size:17px;font-weight:650}
+.menu-list button{border-color:transparent;background:none}
+.menu-list button:hover{background:var(--hover)}
+.sticker-picker,.color-field,.option-card,.mood-option,.reading-sample,.mood-preview{border-radius:6px}
+@media(max-width:980px){.appbar{gap:12px}.appbar #toolbar{gap:5px}.appbar #toolbar button{padding:6px 9px;font-size:12px}.sticker-grid{gap:24px 17px}}
+@media(max-width:760px){
+  :root{--gutter:18px}
+  .appbar{padding:9px 12px;gap:7px 10px;min-height:54px}
+  .appbar-left{gap:7px}.brand-home{font-size:17px}
+  .appbar #toolbar{justify-content:flex-end;gap:5px}
+  .appbar-right{border-top:1px solid var(--shell-border);padding-top:6px}
+  .appbar #toolbar button{min-height:32px;padding:5px 9px}
+  .appbar #toolbar .segmented button{min-height:27px;padding:4px 8px}
+  .app .app-body .sidebar{padding:16px 12px}
+  .library-shell{padding:29px var(--gutter) 50px}
+  .library-heading{margin-bottom:24px}
+  .library-heading h1,.reading-workspace .reading-page h1{font-size:28px}
+  .sticker-grid{gap:21px 13px}
+  .sticker-open .sticker-info{padding-top:9px;gap:3px}
+  .sticker-info strong{font-size:13px}
+  .sticker-art .folder-mark{width:38px;height:27px}
+  .sticker-art .folder-mark:before{width:15px;height:6px;top:-7px}
+  .reading-workspace .reading-inner{padding-top:28px}
+  .reading-workspace .reading-page .page-header{margin-bottom:25px;padding-bottom:16px}
+  .edit-shell{padding:25px var(--gutter) 45px}
+}
+@container(max-width:1000px){.sticker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container(max-width:690px){.sticker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:350px){.sticker-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 11px}}
+@media(max-width:320px){.sticker-info strong{font-size:12px}.sticker-card .sticker-menu{min-width:24px;padding:3px}.sticker-open .sticker-info{padding-right:26px}}
 </style>
 </head>
 <body>
@@ -299,7 +426,7 @@ dialog{width:min(520px,calc(100vw - 24px));max-height:88dvh;border:1px solid var
   <header class="appbar">
     <div class="appbar-left">
       <button id="showSide" type="button" aria-label="사이드바 열기" aria-expanded="false" aria-controls="sidebar"><span class="sidebar-symbol" aria-hidden="true"></span></button>
-      <button class="brand-home" id="brandHome" type="button" aria-label="Umai Log 홈">Umai <em>Log</em></button>
+      <button class="brand-home" id="brandHome" type="button" aria-label="Umai Log 홈">Umai Log</button>
     </div>
     <nav class="app-crumbs" id="crumbs" aria-label="현재 위치"></nav>
     <div class="appbar-right"><span class="status-dot" id="topStatus" role="status" hidden></span><div class="view-toolbar" id="toolbar" hidden></div></div>
@@ -308,7 +435,7 @@ dialog{width:min(520px,calc(100vw - 24px));max-height:88dvh;border:1px solid var
     <div class="backdrop-mobile" id="mobileBackdrop" aria-hidden="true"></div>
     <aside class="sidebar" id="sidebar" aria-label="로그 보관함">
       <div class="searchbox"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="로그 검색" aria-label="로그 및 폴더 검색"></div>
-      <div class="sidebar-actions"><button id="newFolder">＋ 폴더</button><button id="newPage">＋ 새 로그</button><button class="import-button" id="newImport">↥ 파일 불러오기</button></div>
+      <div class="sidebar-actions"><button id="newFolder">＋ 폴더</button><button id="newPage">＋ 로그 작성</button></div>
       <div class="section-heading"><button class="ghost" id="homeBtn" style="padding:3px 4px;color:inherit;font-weight:650">내 보관함</button><button class="icon-btn" id="rootMenu" title="최상위 폴더 메뉴" aria-label="최상위 폴더 메뉴">···</button></div>
       <nav class="tree" id="tree" aria-label="폴더 및 로그 목록"></nav>
       <div class="sidebar-foot"><button class="ghost" id="themeBtn">⚙ 디자인 설정</button><button class="ghost" id="backupBtn">⇅ 백업 및 복원</button></div>
@@ -373,7 +500,9 @@ function normalizeCover(c){
   if(out.mode==='photo'&&!out.photo)out.mode='none';
   return out;
 }
-const defaults={themeColor:'#aa6c88',bg:'#fffafb',card:'#ffffff',text:'#3e3039',border:'#eadde4',bubbleLeft:'#ffffff',bubbleRight:'#f4e2eb',charColor:'#8b5e77',userColor:'#9e5576',fontSize:18,lineHeight:1.95,messageGap:28,readingWidth:760,paragraphGap:13,sidebarWidth:290,fontFamily:'system-ui',fontData:'',showAvatars:true,backdrop:{...backdropDefaults}};
+const stockPalette={themeColor:'#596c50',bg:'#faf9f6',card:'#ffffff',text:'#30362e',border:'#e4e4dd',bubbleLeft:'#ffffff',bubbleRight:'#edf0e8',charColor:'#4f6050',userColor:'#566a4d'};
+const formerPalette={themeColor:'#aa6c88',bg:'#fffafb',card:'#ffffff',text:'#3e3039',border:'#eadde4',bubbleLeft:'#ffffff',bubbleRight:'#f4e2eb',charColor:'#8b5e77',userColor:'#9e5576'};
+const defaults={...stockPalette,fontSize:18,lineHeight:1.95,messageGap:28,readingWidth:760,paragraphGap:13,sidebarWidth:290,fontFamily:'system-ui',fontData:'',showAvatars:true,backdrop:{...backdropDefaults}};
 function normalizeTheme(t){
   const out={...defaults};if(typeof t==='string')t={themeColor:t};if(!isRecord(t))return out;
   for(const key of ['themeColor','bg','card','text','border','bubbleLeft','bubbleRight','charColor','userColor'])if(typeof t[key]==='string'&&/^#[0-9a-f]{6}$/i.test(t[key]))out[key]=t[key];
@@ -391,7 +520,12 @@ function normalizeTheme(t){
 }
 let initialTheme=readJSON(THEME_KEY,null);
 if(!initialTheme){try{const legacy=localStorage.getItem(THEME_KEY);if(/^#[0-9a-f]{6}$/i.test(legacy||''))initialTheme=legacy}catch{}}
-let theme=normalizeTheme(initialTheme),presets=readJSON(THEME_PRESETS_KEY,{});
+function migrateStockPalette(value){
+  if(!isRecord(value)||!Object.keys(formerPalette).every(k=>value[k]===undefined||value[k]===formerPalette[k]))return value;
+  if(!Object.keys(formerPalette).some(k=>value[k]!==undefined))return value;
+  return {...value,...stockPalette};
+}
+let theme=normalizeTheme(migrateStockPalette(initialTheme)),presets=readJSON(THEME_PRESETS_KEY,{});
 if(!isRecord(presets))presets={};
 let ui=readJSON(UI_KEY,{});
 if(!isRecord(ui))ui={};if(!isRecord(ui.collapsedFolders))ui.collapsedFolders={};
@@ -457,6 +591,7 @@ function applyTheme(t){
   const rootStyle=document.documentElement.style;const map={themeColor:'--theme-color',bg:'--bg',card:'--card-bg',text:'--text',border:'--line',bubbleLeft:'--bubble-left-bg',bubbleRight:'--bubble-right-bg',charColor:'--char-color',userColor:'--user-color'};
   for(const [k,css] of Object.entries(map))rootStyle.setProperty(css,t[k]);
   rootStyle.setProperty('--side-width',t.sidebarWidth+'px');
+  rootStyle.setProperty('--accent-ink',readableColor('#ffffff',t.themeColor));
   applyReadingStyles(rootStyle,t);
   if(activeFont){document.fonts.delete(activeFont);activeFont=null}
   const version=++fontVersion;
@@ -474,6 +609,7 @@ function moveNode(id,target,index){
 }
 function dropPosition(e,row,n){const r=row.getBoundingClientRect(),p=(e.clientY-r.top)/r.height;if(n.type==='folder'&&p>.25&&p<.75)return 'inside';return p<.5?'before':'after'}
 function matchesTree(id,q){const n=node(id);if(!n)return false;if(n.name.toLocaleLowerCase().includes(q))return true;if(n.type==='folder')return n.children.some(c=>matchesTree(c,q));return (String(n.content||'')+' '+(n.chatMessages||[]).map(m=>(m.name||'')+' '+m.message).join(' ')+' '+JSON.stringify(n.chatSettings||{})).toLocaleLowerCase().includes(q)}
+function itemSymbol(n,cls){const symbol=el('span',cls+(n.icon?' custom-symbol':(n.type==='folder'?' ui-folder':' ui-page')),n.icon||'');symbol.setAttribute('aria-hidden','true');return symbol}
 function renderTree(){
   const holder=$('tree'),scroll=holder.scrollTop;holder.replaceChildren();const q=$('search').value.trim().toLocaleLowerCase();
   if(!q){
@@ -489,7 +625,7 @@ function renderTree(){
       row.dataset.nodeId=id;row.draggable=!q;
       const toggle=button(isFolder?(collapsed?'▸':'▾'):'',()=>{ui.collapsedFolders[id]=!collapsed;saveUI();renderTree()},'icon-btn toggle'+(!isFolder?' blank':''),isFolder?(collapsed?'폴더 펼치기':'폴더 접기'):'');
       if(isFolder)toggle.setAttribute('aria-expanded',String(!collapsed));else toggle.tabIndex=-1;
-      const pick=button('',()=>selectNode(id),'tree-select');pick.title=n.name;append(pick,el('span','tree-icon',n.icon||(isFolder?(collapsed?'📁':'📂'):'📄')),el('span','tree-name',n.name));
+      const pick=button('',()=>selectNode(id),'tree-select');pick.title=n.name;append(pick,itemSymbol(n,'tree-icon'),el('span','tree-name',n.name));
       if(selected===id)pick.setAttribute('aria-current','page');
       const menu=button('···',()=>openItemMenu(id),'icon-btn tree-menu',n.name+' 관리');
       append(row,toggle,pick,menu);li.append(row);
@@ -517,10 +653,9 @@ function onEnter(control,fn){control.addEventListener('keydown',e=>{if(e.key==='
 function openItemMenu(id){
   const n=node(id);if(!n)return;const list=el('div','menu-list');const isFolder=n.type==='folder',isRoot=id===data.rootId;
   function action(label,fn,cls=''){list.append(button(label,fn,cls))}
-  if(isFolder){action('＋ 하위 폴더 만들기',()=>newFolderDialog(id));action('＋ 이 폴더에 로그 만들기',()=>newPageDialog(id,false));action('↥ 이 폴더로 파일 불러오기',()=>newPageDialog(id,true))}
+  if(isFolder){action('＋ 하위 폴더 만들기',()=>newFolderDialog(id));action('＋ 이 폴더에 로그 작성',()=>newPageDialog(id,false))}
   if(!isRoot){
     if(!isFolder){
-      action('↥ 이 로그에 파일 불러오기',()=>{closeDialog();if(selected!==id){selectNode(id);if(selected!==id)return}startEdit();importDialog()});
       if(id===selected&&!draft)action('전체 화면',()=>{closeDialog();toggleFullscreen()});
     }else action('라벨 이미지 / 디자인',()=>folderLabelDialog(id));
     action('이름 / 아이콘 바꾸기',()=>renameDialog(id));action('다른 폴더로 이동',()=>moveDialog(id));
@@ -622,7 +757,7 @@ function newPageDialog(target=currentFolder(),importFirst=false){
     }catch(e){err.textContent=e.message}finally{saveButton.disabled=false}
   }
   const saveButton=button('만들기',save,'primary');
-  showDialog('새 로그',[field('로그 이름',name),field('만들 위치',parent),field('작성 방식',source),formatField,fileField,err],[cancelButton(),saveButton]);sync();onEnter(name,save);name.focus();
+  showDialog('로그 작성',[field('로그 이름',name),field('만들 위치',parent),field('작성 방식',source),formatField,fileField,err],[cancelButton(),saveButton]);sync();onEnter(name,save);name.focus();
 }
 function chatSettings(n){const s=isRecord(n.chatSettings)?n.chatSettings:{};return {...s,leftName:typeof s.leftName==='string'?s.leftName:'캐릭터',rightName:typeof s.rightName==='string'?s.rightName:'나'}}
 function substitute(text,n,row){const s={...chatSettings(n),...(isRecord(row?.macroNames)?row.macroNames:{})};return String(text).replace(/\{\{char\}\}/gi,()=>s.leftName||'캐릭터').replace(/\{\{user\}\}/gi,()=>s.rightName||'나')}
@@ -682,7 +817,7 @@ function paintMood(surface,backdrop){
   surface.style.setProperty('--sheet-opacity',b.sheetOpacity+'%');
 }
 function readingCanvasColor(b){
-  return ({paper:'#f0ede5',sky:'#dce8e8',meadow:'#e2e7da',rose:'#f0e4e7',solid:b.color,photo:theme.card})[b.preset]||theme.card;
+  return ({paper:theme.bg,sky:'#e7edef',meadow:'#e9ede3',rose:'#f2e9e9',solid:b.color,photo:theme.card})[b.preset]||theme.card;
 }
 function updateReadingWorkspace(n){
   const ws=$('workspace');ws.classList.toggle('reading-workspace',!!n);ws.classList.toggle('mood-surface',!!n);
@@ -708,17 +843,15 @@ function renderPage(n){
   return append(shell,renderCover(resolveAppearance(n).cover),append(el('div','reading-inner'),header,body));
 }
 function folderSticker(n){
-  const palette=['#deebd1','#e8e0d7','#dfdcef','#eacddc','#d1e3e8','#f2e6b9'];
-  const seed=Array.from(String(n?.id||n?.name||'folder')).reduce((v,c)=>(v*31+c.codePointAt(0))>>>0,0);
   const raw=isRecord(n?.label)?n.label:{};
-  return {image:validMoodImage(raw.image)?raw.image:'',color:typeof raw.color==='string'&&/^#[a-f0-9]{6}$/i.test(raw.color)?raw.color:palette[seed%palette.length],
-    style:['grid','dots','stripes','solid'].includes(raw.style)?raw.style:['grid','dots','stripes','solid'][seed%4],fit:raw.fit==='cover'?'cover':'contain'};
+  return {image:validMoodImage(raw.image)?raw.image:'',color:typeof raw.color==='string'&&/^#[a-f0-9]{6}$/i.test(raw.color)?raw.color:'#e9ebe2',
+    style:['grid','dots','stripes','solid'].includes(raw.style)?raw.style:'solid',fit:raw.fit==='cover'?'cover':'contain'};
 }
 function renderFolderSticker(n){
   const label=folderSticker(n),art=el('div','sticker-art'+(label.image?' has-image':''));
   art.style.setProperty('--label-color',label.color);art.style.setProperty('--label-ink',readableColor('#35332f',label.color));art.style.setProperty('--label-fit',label.fit);art.dataset.style=label.style;
   if(label.image){const img=el('img');img.src=label.image;img.alt='';img.loading='lazy';img.decoding='async';img.draggable=false;art.append(img)}
-  else art.append(el('span','sticker-title',(n.icon?n.icon+' ':'')+(n.name||'새 폴더')));
+  else {const mark=el('span',n.icon?'custom-folder-mark':'folder-mark',n.icon||'');mark.setAttribute('aria-hidden','true');art.append(mark)}
   return art;
 }
 function labelPicker(nameSource,initial,seed='new',onChange=()=>{}){
@@ -729,7 +862,7 @@ function labelPicker(nameSource,initial,seed='new',onChange=()=>{}){
   const fitField=field('이미지 표시',fit),styleField=field('기본 라벨 패턴',style);
   const colorField=append(el('label','color-field'),el('span','','라벨 배경색'),color);
   let busy=false;
-  function refresh(){preview.replaceChildren(renderFolderSticker({name:nameSource()||'폴더 이름',id:seed,label:state}));text.textContent=busy?'이미지 처리 중…':state.image?'이미지 등록됨':'기본 라벨 사용';fitField.hidden=!state.image;styleField.hidden=!!state.image;colorField.hidden=!!state.image;onChange(state)}
+  function refresh(){preview.replaceChildren(renderFolderSticker({name:nameSource()||'폴더 이름',id:seed,label:state}),el('div','sticker-preview-name',nameSource()||'폴더 이름'));text.textContent=busy?'이미지 처리 중…':state.image?'이미지 등록됨':'기본 라벨 사용';fitField.hidden=!state.image;styleField.hidden=!!state.image;colorField.hidden=!!state.image;onChange(state)}
   file.addEventListener('change',async()=>{if(!file.files[0]||busy)return;const version=dialogVersion;busy=true;refresh();try{
     const img=await readMoodImage(file.files[0],true);if(version!==dialogVersion||!$('dialog').open)return;state.image=img;
   }catch(e){toast(e.message)}finally{busy=false;if(version===dialogVersion&&$('dialog').open)refresh();file.value=''}});
@@ -752,36 +885,33 @@ function folderLabelDialog(id){
   showDialog('폴더 라벨 꾸미기',[field('폴더 이름',name),picker.box],[cancelButton(),button('저장',save,'primary')]);onEnter(name,save);
 }
 function folderGalleryCard(n){
-  const card=el('article','sticker-card'),open=button('',()=>selectNode(n.id),'sticker-open','폴더 열기: '+n.name),label=folderSticker(n);
-  open.append(renderFolderSticker(n));
-  const info=el('div','sticker-info');if(label.image)info.append(el('strong','',n.name));info.append(el('span','',n.children.length+'개 항목'));
-  const settings=button('···',()=>openItemMenu(n.id),'icon-btn',n.name+' 폴더 관리');
-  append(card,open,append(el('div','sticker-caption'),info,settings));return card;
+  const card=el('article','sticker-card'),open=button('',()=>selectNode(n.id),'sticker-open','폴더 열기: '+n.name);
+  const info=append(el('div','sticker-info'),el('strong','',n.name),el('span','',n.children.length+'개 항목'));
+  open.append(renderFolderSticker(n),info);
+  const settings=button('···',()=>openItemMenu(n.id),'icon-btn sticker-menu',n.name+' 폴더 관리');
+  append(card,open,settings);return card;
 }
 function folderLogRow(n){
   const row=el('div','folder-log-row'),open=button('',()=>selectNode(n.id),'log-open','로그 열기: '+n.name);
   const format=n.format||'chat',desc=format==='chat'?(n.chatMessages||[]).length+'개 대화':format==='html'?'HTML':'텍스트';
-  append(open,el('span','log-icon',n.icon||'📄'),el('span','log-label',n.name),el('span','log-detail',desc));
+  append(open,itemSymbol(n,'log-icon'),el('span','log-label',n.name),el('span','log-detail',desc));
   return append(row,open,button('···',()=>openItemMenu(n.id),'icon-btn',n.name+' 로그 관리'));
 }
 function renderFolder(n){
   const isRoot=n.id===data.rootId,children=n.children.map(id=>node(id)).filter(Boolean),folders=children.filter(x=>x.type==='folder'),pages=children.filter(x=>x.type==='page');
-  const shell=el('div','library-shell'),head=el('header','library-heading'),label=append(el('div','grow'),el('h1','',isRoot?'내 보관함':n.name),el('div','page-meta',folders.length+'개 폴더 · '+pages.length+'개 로그'));
-  const actions=el('div','library-actions');
-  if(isRoot)append(actions,button('＋ 새 폴더',()=>newFolderDialog(n.id),'primary'),button('＋ 새 로그',()=>newPageDialog(n.id,false)),button('파일 불러오기',()=>newPageDialog(n.id,true)));
-  else append(actions,button('＋ 새 로그',()=>newPageDialog(n.id,false),'primary'),button('파일 불러오기',()=>newPageDialog(n.id,true)),button('＋ 하위 폴더',()=>newFolderDialog(n.id)),button('···',()=>openItemMenu(n.id),'icon-btn','현재 폴더 관리'));
-  append(head,label,actions);shell.append(head);
+  const shell=el('div','library-shell'),head=el('header','library-heading');
+  append(head,el('h1','',isRoot?'내 보관함':n.name),el('div','page-meta','폴더 '+folders.length+' · 로그 '+pages.length));shell.append(head);
   const folderSection=el('section','library-section'),gallery=el('div','sticker-grid');
-  if(!isRoot||pages.length)folderSection.append(el('h2','',isRoot?'폴더':'하위 폴더'));
+  if(folders.length&&(!isRoot||pages.length))folderSection.append(el('h2','',isRoot?'폴더':'하위 폴더'));
   folders.forEach(f=>gallery.append(folderGalleryCard(f)));
   if(folders.length)append(folderSection,gallery);
-  else if(isRoot)append(folderSection,el('div','library-empty','아직 폴더가 없어요. 새 폴더를 만들어 보관함을 꾸며 보세요.'));
+  else if(isRoot&&!pages.length)append(folderSection,el('div','library-empty','아직 폴더가 없어요. 새 폴더를 만들어 보세요.'));
   if(isRoot||folders.length) shell.append(folderSection);
   if(!isRoot||pages.length){
-    const logSection=append(el('section','library-section'),el('h2','','로그')),list=el('div','folder-log-list');
+    const logSection=el('section','library-section'),list=el('div','folder-log-list');if(folders.length||isRoot)logSection.append(el('h2','','로그'));
     pages.forEach(p=>list.append(folderLogRow(p)));
     if(pages.length)logSection.append(list);
-    else logSection.append(el('div','library-empty','이 폴더에 아직 로그가 없어요. 새 로그를 추가해 보세요.'));
+    else logSection.append(el('div','library-empty','아직 로그가 없어요. 로그 작성으로 추가해 보세요.'));
     shell.append(logSection);
   }
   return shell;
@@ -789,6 +919,7 @@ function renderFolder(n){
 function status(){const t=$('topStatus');t.textContent=brokenData?'저장 데이터 확인 필요':editDirty?'저장되지 않은 수정':'';t.hidden=!brokenData&&!editDirty;t.classList.toggle('dirty',editDirty)}
 function updateCrumbs(){
   const path=pathIds(node()?.id||data.rootId),nav=$('crumbs');nav.replaceChildren();
+  if(path.length===1){status();return}
   path.forEach((id,i)=>{if(i)nav.append(el('span','crumb-divider','/'));const name=id===data.rootId?'내 보관함':node(id).name;
     if(i===path.length-1){const current=el('span','current-crumb',name);current.title=name;nav.append(current)}
     else nav.append(button(name,()=>selectNode(id),'','이동: '+name));
@@ -798,8 +929,12 @@ function renderMain(opts={}){
   const n=node()||root(),workspace=$('workspace'),toolbar=$('toolbar'),oldScroll=workspace.scrollTop;
   updateCrumbs();toolbar.replaceChildren();workspace.replaceChildren();toolbar.hidden=false;toolbar.classList.toggle('reading-toolbar',n.type==='page'&&!draft);
   updateReadingWorkspace(n.type==='page'&&(!draft||draftPreview)?(draft||n):null);
+  $('app').dataset.view=n.type==='folder'?'folder':draft?'edit':'reader';
   if(n.type==='folder'){
-    toolbar.hidden=true;
+    const isRoot=n.id===data.rootId;
+    const folderAction=button(isRoot?'＋ 새 폴더':'＋ 하위 폴더',()=>newFolderDialog(n.id),isRoot?'primary':'');
+    const logAction=button('＋ 로그 작성',()=>newPageDialog(n.id),isRoot?'':'primary');
+    append(toolbar,isRoot?logAction:folderAction,isRoot?folderAction:logAction,isRoot?null:button('···',()=>openItemMenu(n.id),'icon-btn','현재 폴더 관리'));
     workspace.append(renderFolder(n));
   }else if(draft){
     append(toolbar,button('← 감상 모드',()=>{if(discardOkay()){closeEdit();renderMain()}}),button(draftPreview?'편집으로 돌아가기':'미리보기',()=>{if(editingMessageIndex!==null){toast('수정 중인 대화를 먼저 적용하거나 취소해 주세요.');return}draftPreview=!draftPreview;renderMain()}),button('저장',saveDraft,'primary'));
@@ -810,7 +945,7 @@ function renderMain(opts={}){
         const b=button(label,()=>{if(change(d=>d.nodes[n.id].display=mode))renderMain({keepScroll:true})});b.setAttribute('aria-pressed',String((n.display==='novel'?'novel':'bubble')===mode));seg.append(b)
       }toolbar.append(seg)
     }
-    append(toolbar,button('Aa',readingDialog,'reading-settings-btn','읽기 설정'),button('배경',()=>moodDialog(n.id),'mood-btn','배경 꾸미기'),button('편집',startEdit,'primary'),button('···',()=>openItemMenu(n.id),'icon-btn','로그 관리'));
+    append(toolbar,button('글자',readingDialog,'reading-settings-btn','읽기 설정'),button('배경',()=>moodDialog(n.id),'mood-btn','배경 꾸미기'),button('편집',startEdit,'primary'),button('···',()=>openItemMenu(n.id),'icon-btn','로그 관리'));
     workspace.append(renderPage(n));
   }
   workspace.scrollTop=opts.keepScroll?oldScroll:0;
@@ -1096,7 +1231,6 @@ function backupDialog(){
 $('closeDialog').addEventListener('click',closeDialog);
 $('newFolder').addEventListener('click',()=>newFolderDialog());
 $('newPage').addEventListener('click',()=>newPageDialog());
-$('newImport').addEventListener('click',()=>newPageDialog(currentFolder(),true));
 $('search').addEventListener('input',renderTree);
 $('homeBtn').addEventListener('click',()=>selectNode(data.rootId));
 $('rootMenu').addEventListener('click',()=>openItemMenu(data.rootId));
