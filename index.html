@@ -207,7 +207,7 @@ dialog{width:min(520px,calc(100vw - 24px));max-height:88dvh;border:1px solid var
 .sticker-art[data-style="dots"]{background-image:radial-gradient(circle at center,color-mix(in srgb,var(--label-ink) 23%,transparent) 2px,transparent 2.5px);background-size:19px 19px}
 .sticker-art[data-style="stripes"]{background-image:repeating-linear-gradient(135deg,#ffffff36 0px,#ffffff36 22px,transparent 22px,transparent 45px)}
 .sticker-art[data-style="solid"]{background-image:none}
-.sticker-art .sticker-title{position:relative;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance;letter-spacing:-.05em;font-size:clamp(17px,2.2vw,30px);line-height:1.18;font-weight:800;font-family:"Trebuchet MS","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;background:color-mix(in srgb,var(--label-color) 82%,transparent);padding:4px 11px}
+.sticker-art .sticker-title{position:relative;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance;letter-spacing:-.05em;font-size:clamp(17px,2.2vw,30px);line-height:1.18;font-weight:800;font-family:var(--ui-font,"Trebuchet MS","Malgun Gothic","Noto Sans KR",system-ui,sans-serif);background:color-mix(in srgb,var(--label-color) 82%,transparent);padding:4px 11px}
 .sticker-art.has-image{background:transparent;border:0;padding:0}
 .sticker-art img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:var(--label-fit,contain)}
 @media(hover:hover){.sticker-open:hover .sticker-art{transform:translateY(-2px)}}
@@ -302,7 +302,7 @@ dialog{width:min(520px,calc(100vw - 24px));max-height:88dvh;border:1px solid var
   --gutter:clamp(24px,3.8vw,56px);
   --accent-ink:#fff;
 }
-body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;font-size:14px;letter-spacing:-.012em}
+body{font-family:var(--ui-font,Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif);font-size:14px;letter-spacing:-.012em}
 button{border:1px solid var(--shell-border);border-radius:6px;font-weight:550;min-height:34px;background:transparent}
 button:hover{background:var(--hover)}
 button.primary{background:var(--theme-color);border-color:var(--theme-color);color:var(--accent-ink);font-weight:650}
@@ -497,6 +497,9 @@ dialog{border-radius:10px;border-color:var(--shell-border);box-shadow:0 12px 50p
  }
 /* Registered fonts and cursors use independent, persistent lists. */
 .appearance-box{border-top:1px solid var(--shell-border);padding-top:15px;display:grid;gap:10px;min-width:0}
+.font-setting-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;min-width:0}
+.font-setting-row .field{min-width:0}
+.font-setting-row button{min-height:34px;padding:7px 10px;font-size:12px}
 .appearance-box .asset-url{width:100%;min-height:58px;resize:vertical;font-size:12px;overflow-wrap:anywhere}
 .appearance-box .asset-status{font-size:12px;overflow-wrap:anywhere}
 .appearance-box .asset-status:empty{display:none}
@@ -797,16 +800,16 @@ async function registerCursorFile(file){
 function cursorStyle(entry){return entry?cssURL(entry.src)+(entry.hotspot?' '+entry.hotspot.join(' '):'')+', auto':'auto'}
 
 const stockPalette={themeColor:'#424242',bg:'#f5f5f5',card:'#ffffff',text:'#282828',border:'#dedede',bubbleLeft:'#ffffff',bubbleRight:'#ededed',charColor:'#303030',userColor:'#555555'};
-const defaults={...stockPalette,paletteVersion:1,fontSize:18,nameSize:20,avatarSize:64,lineHeight:1.95,messageGap:28,readingWidth:850,fullReadingWidth:false,layoutVersion:4,paragraphGap:13,sidebarWidth:290,fontFamily:'system-ui',fontData:'',cursorId:'',showAvatars:true,backdrop:{...backdropDefaults},siteHeader:{...coverDefaults,mode:'color'}};
+const defaults={...stockPalette,paletteVersion:1,fontSize:18,nameSize:20,avatarSize:64,lineHeight:1.95,messageGap:28,readingWidth:850,fullReadingWidth:false,layoutVersion:4,paragraphGap:13,sidebarWidth:290,fontFamily:'system-ui',uiFontFamily:'system-ui',fontData:'',cursorId:'',showAvatars:true,backdrop:{...backdropDefaults},siteHeader:{...coverDefaults,mode:'color'}};
 function normalizeTheme(t){
   const out={...defaults};if(typeof t==='string')t={themeColor:t};if(!isRecord(t))return out;
   for(const key of ['themeColor','bg','card','text','border','bubbleLeft','bubbleRight','charColor','userColor'])if(typeof t[key]==='string'&&/^#[0-9a-f]{6}$/i.test(t[key]))out[key]=t[key];
   for(const [key,min,max] of [['fontSize',12,30],['nameSize',12,36],['avatarSize',32,120],['lineHeight',1.2,3],['messageGap',8,64],['readingWidth',420,3000],['paragraphGap',4,32],['sidebarWidth',210,480]])if((typeof t[key]==='number'||(typeof t[key]==='string'&&t[key].trim()!==''))&&Number.isFinite(Number(t[key])))out[key]=Math.min(max,Math.max(min,Number(t[key])));
-  if(['system-ui','serif','sans-serif','monospace','custom'].includes(t.fontFamily)||(typeof t.fontFamily==='string'&&fontIdPattern.test(t.fontFamily)))out.fontFamily=t.fontFamily;
+  for(const key of ['fontFamily','uiFontFamily'])if(['system-ui','serif','sans-serif','monospace','custom'].includes(t[key])||(typeof t[key]==='string'&&fontIdPattern.test(t[key])))out[key]=t[key];
   if(typeof t.cursorId==='string'&&cursorIdPattern.test(t.cursorId))out.cursorId=t.cursorId;
   if(validFontData(t.fontData))out.fontData=t.fontData;
   if(typeof t.fullReadingWidth==='boolean')out.fullReadingWidth=t.fullReadingWidth;
-  if(!out.fontData&&out.fontFamily==='custom')out.fontFamily='system-ui';
+  if(!out.fontData){if(out.fontFamily==='custom')out.fontFamily='system-ui';if(out.uiFontFamily==='custom')out.uiFontFamily='system-ui';}
   if(typeof t.showAvatars==='boolean')out.showAvatars=t.showAvatars;
   // Preserve legacy background choices in backups, but render every view with the shared site color.
   out.backdrop=normalizeBackdrop(t.backdrop);
@@ -883,9 +886,9 @@ const readingFamilies={
 };
 const installedFonts=new Map();
 function removeInstalledFont(id){const old=installedFonts.get(id);if(!old)return;for(const face of old.faces)document.fonts.delete(face);installedFonts.delete(id)}
-function readingFontFor(t){
-  const item=t.fontFamily==='custom'&&t.fontData?{id:'custom',faces:[{src:t.fontData}]}:assets.fonts.find(f=>f.id===t.fontFamily);
-  if(!item)return readingFamilies[t.fontFamily]&&t.fontFamily!=='custom'?readingFamilies[t.fontFamily]:readingFamilies['system-ui'];
+function readingFontFor(t,choice=t.fontFamily){
+  const item=choice==='custom'&&t.fontData?{id:'custom',faces:[{src:t.fontData}]}:assets.fonts.find(f=>f.id===choice);
+  if(!item)return own(readingFamilies,choice)&&choice!=='custom'?readingFamilies[choice]:readingFamilies['system-ui'];
   const family=item.id==='custom'?'UmaiCustom':'Umai_'+item.id.replace(/-/g,'_'),signature=JSON.stringify(item.faces),old=installedFonts.get(item.id);
   if(old?.signature!==signature){
     removeInstalledFont(item.id);const faces=[];
@@ -911,6 +914,7 @@ function applyTheme(t){
   for(const [k,css] of Object.entries(map))rootStyle.setProperty(css,t[k]);
   rootStyle.setProperty('--side-width',t.sidebarWidth+'px');
   rootStyle.setProperty('--accent-ink',readableColor('#ffffff',t.themeColor));
+  rootStyle.setProperty('--ui-font',readingFontFor(t,t.uiFontFamily||'system-ui'));
   applyReadingStyles(rootStyle,t);
   syncSiteHeader(t);
   const cursor=assets.cursors.find(c=>c.id===t.cursorId);
@@ -1534,30 +1538,40 @@ function setOptions(control,options,value,fallback){
 }
 function fontPicker(initial){
   let legacy=initial.fontData||'',busy=false,generation=0;
-  const box=el('div','appearance-box'),choice=select([],initial.fontFamily),url=el('textarea','asset-url'),file=input('','file'),status=el('p','asset-status muted');
+  const box=el('div','appearance-box'),uiChoice=select([],initial.uiFontFamily),choice=select([],initial.fontFamily),url=el('textarea','asset-url'),file=input('','file'),status=el('p','asset-status muted');
   url.placeholder='https://… 또는 @font-face / @import 코드';url.rows=2;file.accept='.woff,.woff2,.ttf,.otf';file.hidden=true;
-  const remove=button('글꼴 삭제',()=>{
-    if(busy)return;const id=choice.value;
-    if(id==='custom'){if(!confirm('기존 사용자 글꼴을 삭제할까요?'))return;legacy='';refresh('system-ui');status.textContent='기존 글꼴 삭제는 테마 저장 시 적용돼요.';return}
-    const entry=assets.fonts.find(f=>f.id===id);if(!entry||!confirm('“'+entry.name+'” 글꼴을 목록에서 삭제할까요?'))return;
-    if(removeAsset('fonts',id)){refresh('system-ui');status.textContent='목록에서 삭제했어요.'}
-  },'danger');
-  function update(){remove.disabled=busy||!['custom',...assets.fonts.map(f=>f.id)].includes(choice.value);add.disabled=busy;upload.disabled=busy}
-  function refresh(value=choice.value){setOptions(choice,fontOptions({fontData:legacy}),value,'system-ui');update()}
+  function deleteChoice(control){
+    if(busy)return;const id=control.value;
+    if(id==='custom'){
+      if(!confirm('기존 사용자 글꼴을 등록 목록에서 삭제할까요? UI와 본문에서 사용 중이면 기본 글꼴로 돌아가요.'))return;
+      legacy='';refresh(choice.value,uiChoice.value);status.textContent='기존 글꼴 삭제는 테마 저장 시 적용돼요.';return;
+    }
+    const entry=assets.fonts.find(f=>f.id===id);
+    if(!entry||!confirm('“'+entry.name+'” 글꼴을 등록 목록에서 삭제할까요? UI와 본문에서 사용 중이면 기본 글꼴로 돌아가요.'))return;
+    if(removeAsset('fonts',id)){refresh(choice.value,uiChoice.value);status.textContent='목록에서 삭제했어요.'}
+  }
+  const removeUI=button('삭제',()=>deleteChoice(uiChoice),'danger','UI 글꼴 삭제'),remove=button('삭제',()=>deleteChoice(choice),'danger','본문 글꼴 삭제');
+  function update(){
+    const canDelete=id=>id==='custom'&&!!legacy||assets.fonts.some(f=>f.id===id);
+    remove.disabled=busy||!canDelete(choice.value);removeUI.disabled=busy||!canDelete(uiChoice.value);add.disabled=busy;upload.disabled=busy;
+  }
+  function refresh(value=choice.value,uiValue=uiChoice.value){
+    const options=fontOptions({fontData:legacy});setOptions(uiChoice,options,uiValue,'system-ui');setOptions(choice,options,value,'system-ui');update();
+  }
   async function addFrom(getEntries){
     if(busy)return;const version=dialogVersion,revision=generation;busy=true;update();status.textContent='글꼴 확인 중…';
     try{
       const entries=await getEntries();if(version!==dialogVersion||revision!==generation||!$('dialog').open)return;
       const ids=addAssets('fonts',entries);if(!ids.length){status.textContent='글꼴 목록을 저장하지 못했어요.';return}
-      refresh(ids[0]);url.value='';status.textContent=entries.map(f=>f.name).join(', ')+' 등록 완료 · 목록에 저장됐어요.';
+      refresh(ids[0],uiChoice.value);url.value='';status.textContent=entries.map(f=>f.name).join(', ')+' 등록 완료 · UI와 본문 목록에 저장됐어요.';
     }catch(e){if(version===dialogVersion&&revision===generation)status.textContent=e?.message||'글꼴을 등록하지 못했어요.'}
     finally{busy=false;file.value='';if(version===dialogVersion)update()}
   }
   const add=button('주소 추가',()=>addFrom(()=>registerFontFromAddress(url.value)),'primary'),upload=button('글꼴 파일 추가',()=>{if(!busy)file.click()});
-  file.addEventListener('change',()=>{if(file.files[0])addFrom(()=>registerFontFile(file.files[0]))});choice.addEventListener('change',update);
-  append(box,field('본문 글꼴',choice),field('웹폰트 주소',url),append(el('div','row wrap'),add,upload,remove,file),status);
-  refresh(initial.fontFamily);
-  return {box,get:()=>choice.value,getLegacy:()=>legacy,isBusy:()=>busy,set:t=>{generation++;legacy=t.fontData||'';refresh(t.fontFamily);status.textContent=''}};
+  file.addEventListener('change',()=>{if(file.files[0])addFrom(()=>registerFontFile(file.files[0]))});choice.addEventListener('change',update);uiChoice.addEventListener('change',update);
+  append(box,append(el('div','font-setting-row'),field('UI 글꼴',uiChoice),removeUI),append(el('div','font-setting-row'),field('본문 글꼴',choice),remove),field('웹폰트 주소',url),append(el('div','row wrap'),add,upload,file),status);
+  refresh(initial.fontFamily,initial.uiFontFamily);
+  return {box,get:()=>choice.value,getUI:()=>uiChoice.value,getLegacy:()=>legacy,isBusy:()=>busy,set:t=>{generation++;legacy=t.fontData||'';refresh(t.fontFamily,t.uiFontFamily);status.textContent=''}};
 }
 function cursorPicker(initial){
   let busy=false,generation=0;
@@ -1620,7 +1634,7 @@ function themeDialog(){
   fullWidth.addEventListener('change',syncFullWidth);syncFullWidth();
   function collect(){
     if(headerPicker.isBusy()||fonts.isBusy()||cursors.isBusy())throw Error('이미지, 글꼴 또는 커서 등록이 끝난 후 저장해 주세요.');
-    const next={...temp,fullReadingWidth:fullWidth.checked,fontFamily:fonts.get(),fontData:fonts.getLegacy(),cursorId:cursors.get(),showAvatars:showAvatar.checked};
+    const next={...temp,fullReadingWidth:fullWidth.checked,fontFamily:fonts.get(),uiFontFamily:fonts.getUI(),fontData:fonts.getLegacy(),cursorId:cursors.get(),showAvatars:showAvatar.checked};
     for(const c of colorFields)next[c.key]=c.value.value;
     rangeFields.forEach(x=>next[x.key]=x.get());next.siteHeader=headerPicker.get();
     return normalizeTheme(next);
