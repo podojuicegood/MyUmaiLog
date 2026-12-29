@@ -1,1274 +1,552 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Umai Log</title>
-  <style>
-    :root {
-      --theme-color: #4f46e5;
-      --bg: #ffffff;
-      --panel: #fbfbfa;
-      --panel-2: #f7f7f5;
-      --card-bg: #ffffff;
-      --text: #37352f;
-      --muted: #787774;
-      --line: #ecebe8;
-      --danger: #e03e3e;
-      --bubble-left-bg: #ffffff;
-      --bubble-right-bg: #e6e9ff;
-      --radius: 10px;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Inter, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    .app {
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: 290px 1fr;
-    }
-
-    .sidebar {
-      border-right: 1px solid var(--line);
-      background: var(--bg);
-      padding: 12px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .logo {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      padding: 6px 10px;
-      border-radius: 8px;
-      color: var(--text);
-    }
-
-    .logo span { color: var(--theme-color); }
-
-    .section {
-      background: var(--card-bg);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 10px;
-    }
-
-    .label {
-      font-size: 12px;
-      color: var(--text);
-      opacity: 0.8;
-      font-weight: 600;
-      margin-bottom: 7px;
-    }
-
-    .subtle {
-      font-size: 12px;
-      color: var(--text);
-      opacity: 0.7;
-      margin: 6px 0 0;
-      line-height: 1.4;
-    }
-
-    input[type="text"], textarea, select {
-      width: 100%;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 14px;
-      color: var(--text);
-      background: var(--card-bg);
-      font-family: inherit;
-      outline: none;
-    }
-
-    input[type="text"]:focus, textarea:focus, select:focus {
-      border-color: color-mix(in srgb, var(--theme-color) 70%, #fff);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-color) 16%, transparent);
-    }
-
-    .row { display: flex; gap: 8px; margin-bottom: 3px; }
-
-#chatInput,
-#chatSide,
-#addChatBtn {
-  position: relative;
-  top: -3px;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Umai Log</title>
+<style>
+:root {
+  --theme-color:#aa6c88; --bg:#fffafb; --card-bg:#fff; --text:#3e3039; --line:#eadde4;
+  --bubble-left-bg:#fff; --bubble-right-bg:#f4e2eb; --muted:color-mix(in srgb,var(--text) 62%,var(--bg));
+  --panel:color-mix(in srgb,var(--bg) 91%,var(--theme-color)); --hover:color-mix(in srgb,var(--theme-color) 10%,var(--card-bg));
+  --danger:#b83e55; --side-width:290px; --reading-width:840px; --reading-size:16px; --reading-line:1.85; --message-gap:24px;
+  --char-color:#8b5e77; --user-color:#9e5576; --reading-font:inherit; --radius:12px;
 }
-    
-    button {
-      border: 1px solid transparent;
-      background: var(--theme-color);
-      color: #fff;
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s ease;
-       white-space: nowrap;
-  flex-shrink: 0;
-    }
-
-    button:hover { filter: brightness(0.96); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    button.ghost {
-      background: #fff;
-      color: var(--text);
-      border-color: var(--line);
-    }
-
-    button.danger {
-      background: #fff;
-      border-color: color-mix(in srgb, var(--danger) 55%, #fff);
-      color: var(--danger);
-    }
-
-    .tree-shell {
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--card-bg);
-      padding: 8px;
-      min-height: 240px;
-      max-height: 360px;
-      overflow: auto;
-    }
-
-    .tree ul {
-      list-style: none;
-      margin: 4px 0 0 13px;
-      padding: 0;
-      border-left: 1px dashed #dfddd8;
-    }
-
-    .tree-node { margin: 3px 0; padding-left: 8px; }
-
-    .tree-item {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 8px;
-      border-radius: 7px;
-      font-size: 14px;
-      color: var(--text);
-      cursor: pointer;
-      transition: background 0.12s;
-    }
-
-    .tree-item:hover { color-mix(in srgb, var(--theme-color) 22%, white); }
-
-    .tree-item.active {
-      background: color-mix(in srgb, var(--theme-color) 12%, white);
-      color: var(--theme-color);
-      font-weight: 600;
-    }
-
-    .tree-item.drag-over {
-      outline: 2px dashed var(--theme-color);
-      outline-offset: -2px;
-      background: color-mix(in srgb, var(--theme-color) 10%, white);
-    }
-
-    .folder-toggle {
-      width: 18px;
-      display: inline-flex;
-      justify-content: center;
-      color: var(--muted);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .tree-actions {
-      margin-left: auto;
-      display: inline-flex;
-      gap: 4px;
-    }
-
-    .icon-btn {
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--muted);
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    .main {
-      padding: 16px 18px;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: end;
-      gap: 10px;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 12px;
-    }
-
-    .title {
-      margin: 0;
-      font-size: 28px;
-      letter-spacing: -0.02em;
-    }
-
-    .desc {
-      margin: 5px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .editor {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-      background: var(--card-bg);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      flex: 1;
-    }
-
-    .editor-head {
-      background: var(--panel);
-      border-bottom: 1px solid var(--line);
-      padding: 10px;
-      display: flex;
-      gap: 10px;
-      align-items: end;
-      flex-wrap: wrap;
-    }
-
-    .editor-body {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0;
-      min-height: 420px;
-      flex: 1;
-    }
-
-    .pane {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .pane + .pane {
-      border-left: 1px solid var(--line);
-      background: #fcfcfb;
-    }
-
-    .pane-editor { background: #fff; }
-
-    .editor-input-card {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--card-bg);
-      padding: 8px;
-    }
-
-    textarea {
-      min-height: 360px;
-      resize: vertical;
-      border-radius: 10px;
-      line-height: 1.55;
-      margin: 0;
-    }
-
-    .preview {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px;
-      min-height: 360px;
-      background: var(--card-bg);
-      overflow: auto;
-    }
-
-    .chat-settings {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      min-width: 280px;
-      flex: 1;
-    }
-
-    .chat-thread {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .chat-row {
-      display: flex;
-      flex-direction: column;
-      max-width: 78%;
-      gap: 4px;
-    }
-
-    .chat-row.left { align-self: flex-start; }
-    .chat-row.right { align-self: flex-end; }
-
-    .chat-name {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .chat-row.right .chat-name { text-align: right; }
-
-    .chat-bubble {
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 10px 12px;
-      line-height: 1.5;
-      background: var(--bubble-left-bg);
-      word-break: break-word;
-    }
-
-    .chat-row.right .chat-bubble {
-      background: var(--bubble-right-bg);
-     
-    }
-
-    .emoji { width: 18px; text-align: center; }
-
-    @media (max-width: 980px) {
-      .app { grid-template-columns: 1fr; }
-      .sidebar { border-right: 0; border-bottom: 1px solid var(--line); }
-      .main { padding: 14px; }
-      .editor-body { grid-template-columns: 1fr; }
-      .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
-    }
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-*::-webkit-scrollbar-thumb {
-  background-color: var(--line);
-  border-radius: 10px;
-}
-
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
-}
-    
-  </style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Inter,Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button,input,select,textarea{outline-color:var(--theme-color)}
+button{border:1px solid var(--line);background:var(--card-bg);border-radius:8px;padding:8px 12px;line-height:1.35;white-space:nowrap}
+button:hover{background:var(--hover)}.primary{background:var(--theme-color);color:white;border-color:var(--theme-color);font-weight:600}.primary:hover{filter:brightness(.94);background:var(--theme-color)}
+.ghost{background:transparent;border-color:transparent}.danger{color:var(--danger)}.icon-btn{border:0;background:none;padding:6px;min-width:30px;border-radius:7px;color:var(--muted)}
+input:not([type=checkbox]):not([type=range]):not([type=color]):not([type=file]),select,textarea{width:100%;background:var(--card-bg);border:1px solid var(--line);border-radius:8px;padding:10px 11px;min-width:0}
+textarea{resize:vertical;line-height:1.65}input[type=color]{width:42px;height:31px;border:1px solid var(--line);border-radius:7px;background:var(--card-bg);padding:3px}input[type=range]{width:100%;accent-color:var(--theme-color)}
+a{color:var(--theme-color)}.hidden,[hidden]{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}.row{display:flex;gap:8px;align-items:center}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}.spacer{flex:1}.field{display:grid;gap:6px;min-width:0}.field>label,.field-label{font-weight:650;font-size:12px;color:var(--muted)}
+.app{height:100dvh;display:grid;grid-template-columns:var(--side-width) minmax(0,1fr);overflow:hidden}.app.side-hidden{grid-template-columns:0 minmax(0,1fr)}.app.side-hidden .sidebar{visibility:hidden;overflow:hidden;padding:0;border:0}
+.sidebar{display:flex;flex-direction:column;gap:12px;background:var(--panel);border-right:1px solid var(--line);padding:20px 13px 12px;position:relative;min-height:0;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;padding:3px 5px 9px}.brand-mark{background:var(--theme-color);display:grid;place-items:center;color:white;width:33px;height:33px;border-radius:11px;font-size:21px}.brand-text{font-weight:730;font-size:19px;letter-spacing:-.6px}.brand-text span{color:var(--theme-color)}
+.sidebar-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.sidebar-actions button{font-size:13px}.sidebar-actions .import-button{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:7px}
+.searchbox{display:flex;align-items:center;gap:6px;position:relative}.searchbox input{padding-left:32px!important;background:var(--card-bg)!important;font-size:13px}.searchbox span{position:absolute;left:12px;pointer-events:none;color:var(--muted)}.section-heading{display:flex;align-items:center;justify-content:space-between;padding:4px 5px;color:var(--muted);font-size:12px;font-weight:650}
+.tree{flex:1;overflow:auto;min-height:80px;padding:0 2px 12px 0;scrollbar-width:thin}.tree-group{list-style:none;padding:0;margin:0}.tree-group .tree-group{margin-left:15px;border-left:1px solid var(--line);padding-left:5px}.tree-item{position:relative;display:flex;gap:3px;align-items:center;border:1px solid transparent;border-radius:8px;margin:2px 0;min-height:35px}
+.tree-item:hover,.tree-item.active{background:var(--hover)}.tree-item.active{color:var(--theme-color);font-weight:650}.tree-item:focus-within{border-color:var(--line)}.tree-item .toggle{font-size:10px;width:22px;min-width:22px;cursor:pointer;padding:5px 0}.toggle.blank{visibility:hidden}.tree-select{display:flex;align-items:center;gap:7px;flex:1;min-width:0;text-align:left;border:0;background:none;padding:7px 0;white-space:normal;font-weight:inherit}.tree-select:hover{background:none}.tree-icon{flex-shrink:0;font-size:15px}.tree-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.tree-menu{opacity:.55}.tree-item:hover .tree-menu,.tree-menu:focus-visible{opacity:1}.tree-item.drop-inside,.root-drop.drop-inside{border:1px dashed var(--theme-color);background:var(--hover)}.tree-item.drop-before{box-shadow:0 -2px var(--theme-color)}.tree-item.drop-after{box-shadow:0 2px var(--theme-color)}
+.root-drop{margin:5px 0 9px;border:1px dashed transparent;border-radius:8px;padding:6px 9px;font-size:11px;color:var(--muted)}.tree-empty{padding:12px 8px;color:var(--muted);line-height:1.6;font-size:12px}.sidebar-foot{display:grid;gap:2px;padding-top:9px;border-top:1px solid var(--line)}.sidebar-foot button{text-align:left;display:flex;gap:9px;align-items:center;font-size:13px}.resize-handle{position:absolute;right:0;top:0;bottom:0;width:7px;cursor:col-resize;touch-action:none;z-index:2}
+.main{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--bg)}.topbar{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--bg);min-height:57px}.crumbs{color:var(--muted);font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.view-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--card-bg)}.segmented{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}.segmented button{background:transparent;border:0;padding:6px 11px;font-size:12px;color:var(--muted)}.segmented button[aria-pressed=true]{background:var(--card-bg);color:var(--theme-color);box-shadow:0 1px 3px #00000012;font-weight:700}
+.workspace{flex:1;overflow:auto;min-height:0;scrollbar-gutter:stable;scrollbar-width:thin}.page-shell{max-width:calc(var(--reading-width) + 64px);padding:40px 32px 70px;margin:0 auto}.page-header{margin-bottom:28px}.page-header h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.9px;margin:0 0 8px;overflow-wrap:anywhere;line-height:1.3;font-weight:700}.page-meta{color:var(--muted);font-size:12px}.page-body{font-family:var(--reading-font);font-size:var(--reading-size);line-height:var(--reading-line);overflow-wrap:anywhere}.chat-thread>article,.novel-thread>article{content-visibility:auto;contain-intrinsic-size:auto 110px}.chat-thread{display:flex;flex-direction:column;gap:var(--message-gap)}.chat-row{display:flex;align-items:flex-start;gap:10px;max-width:91%;align-self:flex-start}.chat-row.right{flex-direction:row-reverse;align-self:flex-end}.chat-copy{display:grid;gap:6px;min-width:0}.chat-row.right .chat-copy{justify-items:end}.chat-name,.novel-name{font-size:12px;font-weight:700;line-height:1.4;color:var(--char-color)}.chat-row.right .chat-name,.novel-block.right .novel-name{color:var(--user-color)}.chat-row.right .chat-name{text-align:right}
+.avatar{width:36px;height:36px;object-fit:cover;border-radius:50%;background:color-mix(in srgb,var(--theme-color) 15%,var(--card-bg));color:var(--theme-color);display:grid;place-items:center;flex-shrink:0;font-family:inherit;font-size:13px;font-weight:650;overflow:hidden}
+.chat-bubble{border:1px solid var(--line);background:var(--bubble-left-bg);border-radius:3px 16px 16px 16px;padding:12px 15px;white-space:pre-wrap;word-break:break-word;max-width:100%;min-width:0}.chat-row.right .chat-bubble{background:var(--bubble-right-bg);border-radius:16px 3px 16px 16px}.chat-row.system{max-width:100%;align-self:center;flex-direction:column;text-align:center;font-size:12px;color:var(--muted)}.chat-row.system .avatar{display:none}.chat-row.system .chat-bubble{background:var(--panel);border-style:dashed;text-align:left;border-radius:10px}
+.novel-thread{display:grid;gap:var(--message-gap)}.novel-block{padding:0 0 var(--message-gap);border-bottom:1px solid var(--line);min-width:0}.novel-block:last-child{border:0}.novel-name{margin-bottom:8px;display:flex;align-items:center;gap:8px}.novel-name .avatar{width:26px;height:26px;font-size:10px}.novel-content,.text-preview{white-space:pre-wrap;overflow-wrap:anywhere}.message-text em{color:color-mix(in srgb,var(--text) 74%,var(--theme-color))}.message-text code{font-size:.9em;background:var(--panel);padding:1px 4px;border-radius:4px}.message-text strong{font-weight:700}.html-frame{width:100%;border:1px solid var(--line);background:var(--card-bg);min-height:480px;border-radius:12px}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:380px;text-align:center;gap:12px;padding:36px 10px}.empty-mark{font-size:34px;background:var(--panel);width:82px;height:82px;display:grid;place-items:center;border-radius:25px}.empty h2{margin:0;font-size:20px;font-weight:650}.empty p{margin:0;color:var(--muted);line-height:1.65;max-width:340px}.folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.folder-card{text-align:left;white-space:normal;min-height:80px;padding:14px;display:grid;gap:8px;align-content:center}
+.edit-shell{max-width:1050px;margin:0 auto;padding:24px 30px 50px;display:grid;gap:16px}.edit-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--card-bg);padding:16px;display:grid;gap:12px}.edit-card h2{font-size:15px;margin:0}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.avatar-setting{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.avatar-setting .avatar{width:42px;height:42px}.composer{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:start}.composer textarea{min-height:80px;max-height:400px}.message-list{display:grid;gap:8px}.edit-message{border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:12px;display:grid;gap:8px}.edit-message .message-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.65}.edit-message .row button{padding:5px 8px;font-size:12px}.edit-message textarea{min-height:90px}.edit-message .message-actions{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}.status-dot{color:var(--muted);font-size:12px}.dirty{color:var(--theme-color)}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:100;border-radius:10px;background:var(--text);color:var(--bg);padding:11px 18px;max-width:90vw;box-shadow:0 5px 18px #0002;line-height:1.5;font-size:13px}
+dialog{width:min(520px,calc(100vw - 24px));max-height:88dvh;border:1px solid var(--line);border-radius:16px;padding:0;background:var(--card-bg);color:var(--text);box-shadow:0 20px 70px #0003;overflow:auto}dialog::backdrop{background:#20132166}.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:17px 20px 12px;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:17px;margin:0}.dialog-body{padding:18px 20px;display:grid;gap:14px}.dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:13px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card-bg)}.dialog-body p{margin:0;line-height:1.6;font-size:13px}.menu-list{display:grid;gap:4px}.menu-list button{text-align:left;white-space:normal}.option-card{display:flex;gap:8px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}.option-card input{accent-color:var(--theme-color);margin-top:3px}.option-card strong{display:block;margin-bottom:3px}.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.color-field{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px}.theme-settings{display:grid;gap:12px}.theme-settings .field{gap:4px}.backdrop-mobile{display:none}
+@media(max-width:760px){.app,.app.side-hidden{grid-template-columns:minmax(0,1fr)}.sidebar{position:fixed;left:0;top:0;bottom:0;width:min(86vw,var(--side-width));z-index:15;box-shadow:8px 0 25px #0002}.app:not(.mobile-open) .sidebar{display:none}.app.mobile-open .sidebar{visibility:visible;display:flex;padding:16px 12px;border-right:1px solid var(--line)}.app.mobile-open .backdrop-mobile{display:block;position:fixed;inset:0;background:#0005;z-index:14}.resize-handle{display:none}.topbar{padding:12px 14px}.view-toolbar{padding:10px 14px}.page-shell{padding:26px 18px 50px}.chat-row{max-width:97%;gap:7px}.avatar{width:29px;height:29px}.chat-bubble{padding:10px 12px}.edit-shell{padding:16px 12px 45px}.two{grid-template-columns:1fr}.composer{grid-template-columns:1fr auto}.composer textarea{grid-column:1/-1;grid-row:1}.topbar .desktop-only{display:none}.view-toolbar .status-dot{display:none}}
+@media(prefers-reduced-motion:no-preference){.tree-item,button{transition:background .12s,border-color .12s}}
+</style>
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar">
-      <div class="logo">🍜 <span>Umai</span> Log</div>
-
-      <section class="section">
-        <details id="themePanel">
-          <summary class="label" style="cursor:pointer;">테마 색상 설정</summary>
-          <div class="row">
-            <div style="flex:1;">
-              <div class="subtle" style="margin:0 0 4px;">포인트 색상</div>
-              <input id="themePicker" type="color" value="#4f46e5" />
-            </div>
-            <div style="flex:1;">
-              <div class="subtle" style="margin:0 0 4px;">배경 색상</div>
-              <input id="bgPicker" type="color" value="#ffffff" />
-            </div>
-            <div style="flex:1;">
-              <div class="subtle" style="margin:0 0 4px;">카드 색상</div>
-              <input id="cardPicker" type="color" value="#ffffff" />
-            </div>
-          </div>
-          <div class="row" style="margin-top:8px;">
-            <div style="flex:1;">
-              <div class="subtle" style="margin:0 0 4px;">글자 색상</div>
-              <input id="textPicker" type="color" value="#37352f" />
-            </div>
-            <div style="flex:1;">
-              <div class="subtle" style="margin:0 0 4px;">테두리 색상</div>
-              <input id="borderPicker" type="color" value="#ecebe8" />
-            </div>
-            <div style="flex:1;">
-              <div class="subtle" style="margin:0 0 4px;">말풍선 색상 (좌/우)</div>
-              <div class="row">
-                <input id="leftBubblePicker" type="color" value="#ffffff" />
-                <input id="rightBubblePicker" type="color" value="#e6e9ff" />
-              </div>
-            </div>
-          </div>
-          <div class="row" style="margin-top:8px;">
-            <input id="themePresetName" type="text" placeholder="테마 이름 (예: 밤모드)" />
-            <button id="saveThemePresetBtn" type="button" class="ghost">테마 저장</button>
-          </div>
-          <div class="row" style="margin-top:8px;">
-            <select id="themePresetSelect"></select>
-            <button id="loadThemePresetBtn" type="button" class="ghost">불러오기</button>
-            <button id="deleteThemePresetBtn" type="button" class="danger">삭제</button>
-          </div>
-        </details>
-      </section>
-
-      <section class="section">
-        <div class="label">새 폴더</div>
-        <div class="row">
-          <input id="folderName" type="text" placeholder="예: 프로젝트 A" />
-          <button id="addFolderBtn">추가</button>
-        </div>
-        <label style="display:flex; gap:6px; align-items:center; margin-top:6px;">
-          <input id="createAsChild" type="checkbox" />
-          <span class="subtle" style="margin:0;">선택 폴더 하위로 생성</span>
-        </label>
-        <p class="subtle">기본은 최상위(개별 폴더) 생성입니다.</p>
-      </section>
-
-      <section class="section">
-        <div class="label">새 페이지</div>
-        <div class="row">
-          <input id="pageName" type="text" placeholder="예: 2026-04-02 회의" />
-          <button id="addPageBtn">생성</button>
-        </div>
-      </section>
-
-      <section>
-        <div class="label">폴더 / 페이지</div>
-        <div class="tree-shell">
-          <div id="tree" class="tree"></div>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="label">선택 항목 이동</div>
-        <div class="row">
-          <select id="moveTargetFolder"></select>
-          <button id="moveBtn" class="ghost" type="button">이동</button>
-        </div>
-      </section>
-    </aside>
-
-    <main class="main">
-      <header class="top">
-        <div>
-          <h1 id="currentTarget" class="title">페이지를 선택하거나 생성하세요</h1>
-          <p class="desc">노션 스타일로 기록하고, 채팅/텍스트/HTML 형식으로 저장해 보세요.</p>
-        </div>
-      </header>
-
-      <section class="editor">
-        <div class="editor-head">
-          <div style="min-width: 220px; flex: 1;">
-            <div class="label">저장 형식</div>
-            <select id="pageType">
-              <option value="chat">대화형식 (role: 내용)</option>
-              <option value="text">일반 텍스트</option>
-              <option value="html">HTML</option>
-            </select>
-          </div>
-          <div id="chatSettings" class="chat-settings">
-            <div>
-              <div class="label">왼쪽 캐릭터 이름</div>
-              <input id="leftName" type="text" placeholder="예: 나" />
-            </div>
-            <div>
-              <div class="label">오른쪽 캐릭터 이름</div>
-              <input id="rightName" type="text" placeholder="예: AI" />
-            </div>
-          </div>
-          <div class="row">
-            <button id="saveBtn">저장</button>
-            <button id="deleteBtn" class="danger">삭제</button>
-          </div>
-        </div>
-
-        <div class="editor-body">
-          <div class="pane pane-editor">
-            <div class="label">내용</div>
-            <div id="chatComposer" style="display:none; gap:8px; margin-bottom:8px;">
-              <div class="row">
-                <select id="chatSide" style="max-width:140px;">
-                  <option value="left">왼쪽</option>
-                  <option value="right">오른쪽</option>
-                </select>
-                <textarea id="chatInput" placeholder="대화 내용을 입력하세요&#10;Enter: 전송 / Shift+Enter: 줄바꿈" style="min-height:42px; max-height:220px; resize:none;"></textarea>
-                <button id="addChatBtn" type="button">대화 추가</button>
-              </div>
-              <div class="row">
-                <button id="cancelEditChatBtn" type="button" class="ghost">수정 취소</button>
-                <button id="clearChatBtn" type="button" class="ghost">대화 전체 삭제</button>
-              </div>
-              <div id="chatList" class="preview editor-input-card" style="min-height:120px; margin-top:10px;"></div>
-            </div>
-            <div id="contentCard" class="editor-input-card">
-              <textarea id="content" placeholder="내용을 입력하세요."></textarea>
-            </div>
-          </div>
-          <div class="pane">
-            <div class="label">미리보기</div>
-            <div id="preview" class="preview"></div>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <script>
-    const STORAGE_KEY = "umai-log-data-v1";
-    const THEME_KEY = "umai-log-theme-color";
-    const THEME_PRESETS_KEY = "umai-log-theme-presets";
-    const UI_KEY = "umai-log-ui-state";
-
-    const els = {
-      themePicker: document.getElementById("themePicker"),
-      themePanel: document.getElementById("themePanel"),
-      themePresetName: document.getElementById("themePresetName"),
-      themePresetSelect: document.getElementById("themePresetSelect"),
-      saveThemePresetBtn: document.getElementById("saveThemePresetBtn"),
-      loadThemePresetBtn: document.getElementById("loadThemePresetBtn"),
-      deleteThemePresetBtn: document.getElementById("deleteThemePresetBtn"),
-      bgPicker: document.getElementById("bgPicker"),
-      cardPicker: document.getElementById("cardPicker"),
-      textPicker: document.getElementById("textPicker"),
-      borderPicker: document.getElementById("borderPicker"),
-      leftBubblePicker: document.getElementById("leftBubblePicker"),
-      rightBubblePicker: document.getElementById("rightBubblePicker"),
-      folderName: document.getElementById("folderName"),
-      createAsChild: document.getElementById("createAsChild"),
-      pageName: document.getElementById("pageName"),
-      addFolderBtn: document.getElementById("addFolderBtn"),
-      addPageBtn: document.getElementById("addPageBtn"),
-      tree: document.getElementById("tree"),
-      currentTarget: document.getElementById("currentTarget"),
-      pageType: document.getElementById("pageType"),
-      chatSettings: document.getElementById("chatSettings"),
-      leftName: document.getElementById("leftName"),
-      rightName: document.getElementById("rightName"),
-      chatComposer: document.getElementById("chatComposer"),
-      chatSide: document.getElementById("chatSide"),
-      chatInput: document.getElementById("chatInput"),
-      contentCard: document.getElementById("contentCard"),
-      addChatBtn: document.getElementById("addChatBtn"),
-      cancelEditChatBtn: document.getElementById("cancelEditChatBtn"),
-      clearChatBtn: document.getElementById("clearChatBtn"),
-      chatList: document.getElementById("chatList"),
-      moveTargetFolder: document.getElementById("moveTargetFolder"),
-      moveBtn: document.getElementById("moveBtn"),
-      content: document.getElementById("content"),
-      preview: document.getElementById("preview"),
-      saveBtn: document.getElementById("saveBtn"),
-      deleteBtn: document.getElementById("deleteBtn")
-    };
-
-    const state = {
-      selectedId: null,
-      data: loadData(),
-      ui: loadUiState(),
-      themePresets: loadThemePresets(),
-      editingChatIndex: null
-    };
-
-    function createId(prefix) {
-      return `${prefix}-${Math.random().toString(36).slice(2, 9)}-${Date.now().toString(36)}`;
+<div class="app" id="app">
+  <button class="backdrop-mobile" id="mobileBackdrop" aria-label="사이드바 닫기"></button>
+  <aside class="sidebar" aria-label="로그 보관함">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">♡</div><div class="brand-text"><span>Umai</span> Log</div><div class="spacer"></div><button class="icon-btn" id="hideSide" title="사이드바 숨기기" aria-label="사이드바 숨기기">‹</button></div>
+    <div class="sidebar-actions"><button id="newFolder">＋ 폴더</button><button class="primary" id="newPage">＋ 새 로그</button><button class="import-button" id="newImport">↥ 실리태번 파일 불러오기</button></div>
+    <div class="searchbox"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="이름, 대화 검색" aria-label="로그 및 폴더 검색"></div>
+    <div class="section-heading"><button class="ghost" id="homeBtn" style="padding:3px 4px;color:inherit;font-weight:650">내 보관함</button><button class="icon-btn" id="rootMenu" title="최상위 폴더 메뉴" aria-label="최상위 폴더 메뉴">···</button></div>
+    <nav class="tree" id="tree" aria-label="폴더 및 로그 목록"></nav>
+    <div class="sidebar-foot"><button class="ghost" id="themeBtn">⚙ 디자인 설정</button><button class="ghost" id="backupBtn">⇅ 백업 및 복원</button><div class="small muted" style="padding:6px 9px">이 브라우저에만 기록 저장</div></div>
+    <div class="resize-handle" id="resizeHandle" role="separator" aria-label="사이드바 너비" aria-orientation="vertical"></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><button class="icon-btn" id="showSide" title="사이드바 열기/닫기" aria-label="사이드바 열기/닫기">☰</button><div class="crumbs grow" id="crumbs">내 보관함</div><span class="small muted desktop-only" id="topStatus">로컬 저장</span></header>
+    <div class="view-toolbar" id="toolbar" hidden></div>
+    <div class="workspace" id="workspace" tabindex="-1"></div>
+  </main>
+</div>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="icon-btn" id="closeDialog" aria-label="닫기">✕</button></div><div class="dialog-body" id="dialogBody"></div><div class="dialog-actions" id="dialogActions"></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const STORAGE_KEY='umai-log-data-v1', THEME_KEY='umai-log-theme-color', THEME_PRESETS_KEY='umai-log-theme-presets', UI_KEY='umai-log-ui-state';
+const $=id=>document.getElementById(id), copy=v=>JSON.parse(JSON.stringify(v)), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const isRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const makeId=type=>type+'-'+(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+function button(text,fn,cls='',title=''){const b=el('button',cls,text);b.type='button';if(title){b.title=title;b.setAttribute('aria-label',title)}b.addEventListener('click',fn);return b}
+function append(parent,...items){parent.append(...items.filter(Boolean));return parent}
+function field(name,input){return append(el('label','field'),el('span','field-label',name),input)}
+function input(value='',type='text'){const i=el('input');i.type=type;i.value=value;return i}
+function select(options,value){const s=el('select');for(const o of options){const opt=el('option','',o[1]);opt.value=o[0];s.append(opt)}if(value!==undefined)s.value=value;return s}
+function readJSON(key,fallback){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback}catch{return fallback}}
+function emptyData(){const rootId=makeId('folder');return {rootId,nodes:{[rootId]:{id:rootId,type:'folder',name:'내 보관함',children:[]}}}}
+function validateData(value){
+  if(!isRecord(value)||typeof value.rootId!=='string'||!isRecord(value.nodes))throw Error('로그 저장 구조를 읽을 수 없어요.');
+  const nodes=value.nodes, seen=new Set(), stack=[value.rootId];
+  while(stack.length){
+    const id=stack.pop();
+    if(typeof id!=='string'||!own(nodes,id)||seen.has(id)||['__proto__','constructor','prototype'].includes(id))throw Error('폴더 연결이 잘못되었거나 중복되어 있어요.');
+    seen.add(id);const node=nodes[id];
+    if(!isRecord(node)||node.id!==id||typeof node.name!=='string'||!['folder','page'].includes(node.type))throw Error('올바르지 않은 폴더 또는 로그가 있어요.');
+    if(node.type==='folder'){if(!Array.isArray(node.children))throw Error('폴더 목록을 읽을 수 없어요.');for(const child of node.children)stack.push(child)}
+    else if(node.chatMessages!==undefined&&(!Array.isArray(node.chatMessages)||node.chatMessages.some(m=>!isRecord(m)||typeof m.message!=='string')))throw Error('대화 내용을 읽을 수 없어요.');
+  }
+  if(nodes[value.rootId]?.type!=='folder'||seen.size!==Object.keys(nodes).length)throw Error('보관함 연결이 깨져 있어요.');
+  return value;
+}
+let rawData, brokenData=false;
+let data;
+try{rawData=localStorage.getItem(STORAGE_KEY);data=rawData?validateData(JSON.parse(rawData)):emptyData()}catch(e){data=emptyData();brokenData=true;console.error(e)}
+const defaults={themeColor:'#aa6c88',bg:'#fffafb',card:'#ffffff',text:'#3e3039',border:'#eadde4',bubbleLeft:'#ffffff',bubbleRight:'#f4e2eb',charColor:'#8b5e77',userColor:'#9e5576',fontSize:16,lineHeight:1.85,messageGap:24,readingWidth:840,sidebarWidth:290,fontFamily:'system-ui',fontData:'',showAvatars:true};
+function normalizeTheme(t){
+  const out={...defaults};if(typeof t==='string')t={themeColor:t};if(!isRecord(t))return out;
+  for(const key of ['themeColor','bg','card','text','border','bubbleLeft','bubbleRight','charColor','userColor'])if(typeof t[key]==='string'&&/^#[0-9a-f]{6}$/i.test(t[key]))out[key]=t[key];
+  for(const [key,min,max] of [['fontSize',12,30],['lineHeight',1.2,3],['messageGap',8,64],['readingWidth',420,1800],['sidebarWidth',210,480]])if(Number.isFinite(Number(t[key]))&&t[key]!==undefined)out[key]=Math.min(max,Math.max(min,Number(t[key])));
+  if(['system-ui','serif','sans-serif','monospace','custom'].includes(t.fontFamily))out.fontFamily=t.fontFamily;
+  if(typeof t.fontData==='string'&&/^data:(?:font\/[\w.+-]+|application\/(?:octet-stream|font-woff|x-font-ttf|x-font-opentype));base64,[A-Za-z0-9+/=]+$/i.test(t.fontData)&&t.fontData.length<1500000)out.fontData=t.fontData;
+  if(!out.fontData&&out.fontFamily==='custom')out.fontFamily='system-ui';
+  if(typeof t.showAvatars==='boolean')out.showAvatars=t.showAvatars;
+  return out;
+}
+let initialTheme=readJSON(THEME_KEY,null);
+if(!initialTheme){try{const legacy=localStorage.getItem(THEME_KEY);if(/^#[0-9a-f]{6}$/i.test(legacy||''))initialTheme=legacy}catch{}}
+let theme=normalizeTheme(initialTheme),presets=readJSON(THEME_PRESETS_KEY,{});
+if(!isRecord(presets))presets={};
+let ui=readJSON(UI_KEY,{});
+if(!isRecord(ui))ui={};if(!isRecord(ui.collapsedFolders))ui.collapsedFolders={};
+let selected=own(data.nodes,ui.selectedId)?ui.selectedId:data.rootId, draft=null, editDirty=false, dragId=null, mobileOpen=false, sideHidden=!!ui.sideHidden, toastTimer, activeFont=null, fontVersion=0;
+const root=()=>data.nodes[data.rootId], node=(id=selected)=>own(data.nodes,id)?data.nodes[id]:null;
+function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4000)}
+function storageError(e){alert('저장하지 못했어요. 브라우저 저장 공간을 확인하거나 백업해 주세요.\n'+(e?.message||''))}
+function commit(next){
+  if(brokenData){alert('기존 저장 데이터를 읽지 못했어요. 백업 및 복원에서 기존 데이터를 내려받은 후 복원해 주세요.');return false}
+  try{
+    validateData(next);
+    if(localStorage.getItem(STORAGE_KEY)!==rawData){alert('다른 탭에서 기록이 변경되었어요. 덮어쓰기를 방지하기 위해 저장을 중단했어요. 다른 탭을 닫고 새로고침해 주세요.');return false}
+    const encoded=JSON.stringify(next);localStorage.setItem(STORAGE_KEY,encoded);rawData=encoded;data=next;return true;
+  }catch(e){storageError(e);return false}
+}
+function change(fn){try{const next=copy(data);fn(next);return commit(next)}catch(e){storageError(e);return false}}
+function saveUI(){try{localStorage.setItem(UI_KEY,JSON.stringify({...ui,selectedId:selected,sideHidden}))}catch(e){console.warn(e)}}
+function parentId(id,d=data){for(const n of Object.values(d.nodes))if(n.type==='folder'&&n.children.includes(id))return n.id;return null}
+function descendants(id,d=data){const seen=new Set(), stack=[id];while(stack.length){const curr=stack.pop();if(seen.has(curr))continue;seen.add(curr);if(d.nodes[curr]?.type==='folder')stack.push(...d.nodes[curr].children)}return seen}
+function pathIds(id,d=data){const path=[],seen=new Set();while(id&&own(d.nodes,id)&&!seen.has(id)){seen.add(id);path.unshift(id);id=parentId(id,d)}return path}
+function pathName(id,d=data){return pathIds(id,d).map(k=>d.nodes[k].name).join(' / ')}
+function folderOptions(exclude){const blocked=exclude?descendants(exclude):new Set();const result=[];function visit(id,depth){const n=node(id);if(!n||n.type!=='folder'||blocked.has(id))return;result.push([id,'　'.repeat(depth)+(id===data.rootId?'내 보관함 (최상위)':n.name)]);n.children.forEach(x=>visit(x,depth+1))}visit(data.rootId,0);return result}
+function currentFolder(){const n=node();return n?.type==='folder'?n.id:parentId(n?.id)||data.rootId}
+function expandAncestors(id){for(const f of pathIds(id))delete ui.collapsedFolders[f]}
+function discardOkay(){return !editDirty||confirm('저장하지 않은 수정 내용이 있어요. 저장하지 않고 이동할까요?')}
+function closeEdit(){draft=null;editDirty=false;editingMessageIndex=null;editingMessage=null;draftPreview=false}
+function selectNode(id){if(!node(id)||!discardOkay())return;closeEdit();selected=id;expandAncestors(id);saveUI();renderTree();renderMain();mobileOpen=false;syncSidebar()}
+function syncSidebar(){$('app').classList.toggle('side-hidden',sideHidden);$('app').classList.toggle('mobile-open',mobileOpen)}
+function toggleSidebar(){if(matchMedia('(max-width:760px)').matches)mobileOpen=!mobileOpen;else{sideHidden=!sideHidden;saveUI()}syncSidebar()}
+function applyTheme(t){
+  const rootStyle=document.documentElement.style;const map={themeColor:'--theme-color',bg:'--bg',card:'--card-bg',text:'--text',border:'--line',bubbleLeft:'--bubble-left-bg',bubbleRight:'--bubble-right-bg',charColor:'--char-color',userColor:'--user-color'};
+  for(const [k,css] of Object.entries(map))rootStyle.setProperty(css,t[k]);
+  for(const [k,css] of [['fontSize','--reading-size'],['messageGap','--message-gap'],['readingWidth','--reading-width'],['sidebarWidth','--side-width']])rootStyle.setProperty(css,t[k]+'px');
+  rootStyle.setProperty('--reading-line',t.lineHeight);
+  rootStyle.setProperty('--reading-font',t.fontFamily==='custom'?'UmaiCustom, system-ui':t.fontFamily);
+  if(activeFont){document.fonts.delete(activeFont);activeFont=null}
+  const version=++fontVersion;
+  if(t.fontFamily==='custom'&&t.fontData){try{new FontFace('UmaiCustom','url('+t.fontData+')').load().then(font=>{if(version===fontVersion){activeFont=font;document.fonts.add(font)}}).catch(()=>toast('사용자 글꼴을 불러오지 못했어요.'))}catch(e){console.warn(e)}}
+}
+function storeTheme(t){t=normalizeTheme(t);try{localStorage.setItem(THEME_KEY,JSON.stringify(t));theme=t;applyTheme(theme);return true}catch(e){storageError(e);return false}}
+function clearDrop(){document.querySelectorAll('.drop-inside,.drop-before,.drop-after').forEach(e=>e.classList.remove('drop-inside','drop-before','drop-after'))}
+function canMove(id,target){return id!==data.rootId&&node(id)&&node(target)?.type==='folder'&&!descendants(id).has(target)}
+function moveNode(id,target,index){
+  if(!canMove(id,target)){toast('폴더를 자신 또는 하위 폴더로 이동할 수 없어요.');return false}
+  const oldParent=parentId(id);if(!oldParent)return false;
+  if(change(d=>{const from=d.nodes[oldParent].children, oldIndex=from.indexOf(id);from.splice(oldIndex,1);const to=d.nodes[target].children;let pos=index===undefined?to.length:index;if(oldParent===target&&index!==undefined&&oldIndex<index)pos--;to.splice(Math.max(0,Math.min(to.length,pos)),0,id)})){
+    expandAncestors(id);saveUI();renderTree();if(draft)updateCrumbs();else renderMain({keepScroll:true});toast('이동했어요.');return true;
+  }return false;
+}
+function dropPosition(e,row,n){const r=row.getBoundingClientRect(),p=(e.clientY-r.top)/r.height;if(n.type==='folder'&&p>.25&&p<.75)return 'inside';return p<.5?'before':'after'}
+function matchesTree(id,q){const n=node(id);if(!n)return false;if(n.name.toLocaleLowerCase().includes(q))return true;if(n.type==='folder')return n.children.some(c=>matchesTree(c,q));return (String(n.content||'')+' '+(n.chatMessages||[]).map(m=>(m.name||'')+' '+m.message).join(' ')+' '+JSON.stringify(n.chatSettings||{})).toLocaleLowerCase().includes(q)}
+function renderTree(){
+  const holder=$('tree'),scroll=holder.scrollTop;holder.replaceChildren();const q=$('search').value.trim().toLocaleLowerCase();
+  if(!q){
+    const drop=el('div','root-drop','최상위 폴더로 이동하려면 여기에 놓기');
+    drop.addEventListener('dragover',e=>{if(canMove(dragId,data.rootId)){e.preventDefault();clearDrop();drop.classList.add('drop-inside');e.dataTransfer.dropEffect='move'}});
+    drop.addEventListener('drop',e=>{e.preventDefault();clearDrop();if(dragId)moveNode(dragId,data.rootId);dragId=null});
+    holder.append(drop);
+  }
+  function build(ids){
+    const group=el('ul','tree-group');
+    for(const id of ids){const n=node(id);if(!n||(q&&!matchesTree(id,q)))continue;
+      const isFolder=n.type==='folder',collapsed=!q&&!!ui.collapsedFolders[id],li=el('li'),row=el('div','tree-item'+(selected===id?' active':''));
+      row.dataset.nodeId=id;row.draggable=!q;
+      const toggle=button(isFolder?(collapsed?'▸':'▾'):'',()=>{ui.collapsedFolders[id]=!collapsed;saveUI();renderTree()},'icon-btn toggle'+(!isFolder?' blank':''),isFolder?(collapsed?'폴더 펼치기':'폴더 접기'):'');
+      if(isFolder)toggle.setAttribute('aria-expanded',String(!collapsed));else toggle.tabIndex=-1;
+      const pick=button('',()=>selectNode(id),'tree-select');pick.title=n.name;append(pick,el('span','tree-icon',n.icon||(isFolder?(collapsed?'📁':'📂'):'📄')),el('span','tree-name',n.name));
+      if(selected===id)pick.setAttribute('aria-current','page');
+      const menu=button('···',()=>openItemMenu(id),'icon-btn tree-menu',n.name+' 관리');
+      append(row,toggle,pick,menu);li.append(row);
+      row.addEventListener('dragstart',e=>{if(q){e.preventDefault();return}dragId=id;e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move'});
+      row.addEventListener('dragend',()=>{dragId=null;clearDrop()});
+      row.addEventListener('dragover',e=>{if(!dragId||dragId===id)return;const pos=dropPosition(e,row,n),target=pos==='inside'?id:parentId(id);if(!canMove(dragId,target))return;e.preventDefault();clearDrop();row.classList.add('drop-'+pos);e.dataTransfer.dropEffect='move'});
+      row.addEventListener('drop',e=>{e.preventDefault();clearDrop();if(!dragId||dragId===id)return;const pos=dropPosition(e,row,n),target=pos==='inside'?id:parentId(id);if(canMove(dragId,target)){const index=pos==='inside'?undefined:node(target).children.indexOf(id)+(pos==='after'?1:0);moveNode(dragId,target,index)}dragId=null});
+      if(isFolder&&!collapsed&&n.children.length)li.append(build(n.children));group.append(li);
     }
-
-    function defaultData() {
-      const rootId = createId("folder");
-      return {
-        rootId,
-        nodes: { [rootId]: { id: rootId, type: "folder", name: "내 로그", children: [] } }
-      };
+    return group;
+  }
+  const group=build(root().children);
+  if(group.children.length)holder.append(group);else holder.append(el('div','tree-empty',q?'검색 결과가 없어요.':'아직 로그가 없어요. 폴더를 만들거나 실리태번 채팅 파일을 불러와 보세요.'));
+  holder.scrollTop=scroll;
+}
+let dialogVersion=0;
+function showDialog(title,body,actions=[]){
+  dialogVersion++;
+  const d=$('dialog');$('dialogTitle').textContent=title;$('dialogBody').replaceChildren(...body);$('dialogActions').replaceChildren(...actions);
+  if(!d.open)d.showModal();
+}
+function closeDialog(){dialogVersion++;$('dialog').close()}
+function cancelButton(){return button('취소',closeDialog,'ghost')}
+function onEnter(control,fn){control.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();fn()}})}
+function openItemMenu(id){
+  const n=node(id);if(!n)return;const list=el('div','menu-list');const isFolder=n.type==='folder',isRoot=id===data.rootId;
+  function action(label,fn,cls=''){list.append(button(label,fn,cls))}
+  if(isFolder){action('＋ 하위 폴더 만들기',()=>newFolderDialog(id));action('＋ 이 폴더에 로그 만들기',()=>newPageDialog(id,false));action('↥ 이 폴더로 파일 불러오기',()=>newPageDialog(id,true))}
+  if(!isRoot){
+    action('이름 / 아이콘 바꾸기',()=>renameDialog(id));action('다른 폴더로 이동',()=>moveDialog(id));
+    const p=parentId(id),siblings=node(p).children,idx=siblings.indexOf(id);
+    const up=button('↑ 위로 이동',()=>{if(moveNode(id,p,idx-1))closeDialog()});up.disabled=idx<=0;list.append(up);
+    const down=button('↓ 아래로 이동',()=>{if(moveNode(id,p,idx+2))closeDialog()});down.disabled=idx===siblings.length-1;list.append(down);
+    action(isFolder?'폴더 삭제':'로그 삭제',()=>deleteDialog(id),'danger');
+  }
+  showDialog(n.name,[list],[button('닫기',closeDialog)]);
+}
+function renameDialog(id){const n=node(id),name=input(n.name),icon=input(n.icon||'');icon.placeholder='예: 🎀';icon.maxLength=12;function save(){const val=name.value.trim();if(!val)return name.focus();if(change(d=>{d.nodes[id].name=val;d.nodes[id].icon=icon.value.trim()})){if(draft?.id===id){draft.name=val;draft.icon=icon.value.trim();refreshEditor()}closeDialog();renderTree();if(draft)updateCrumbs();else renderMain({keepScroll:true});toast('변경했어요.')}}showDialog('이름 / 아이콘 변경',[field('이름',name),field('아이콘 (이모지)',icon)],[cancelButton(),button('저장',save,'primary')]);onEnter(name,save);name.focus()}
+function newFolderDialog(target=currentFolder()){
+  const name=input(),parent=select(folderOptions(),target);name.placeholder='예: 판타지';
+  function save(){const title=name.value.trim();if(!title)return name.focus();const id=makeId('folder');if(!discardOkay())return;if(change(d=>{d.nodes[id]={id,type:'folder',name:title,children:[]};d.nodes[parent.value].children.push(id)})){closeEdit();closeDialog();$('search').value='';selectNode(id);toast('폴더를 만들었어요.')}}
+  showDialog('새 폴더',[field('폴더 이름',name),field('만들 위치',parent)],[cancelButton(),button('만들기',save,'primary')]);onEnter(name,save);name.focus();
+}
+function moveDialog(id){const p=parentId(id),options=folderOptions(id),target=select(options,p||data.rootId);showDialog('이동할 폴더 선택',[el('p','muted',node(id).name),field('이동할 위치',target)],[cancelButton(),button('이동',()=>{if(target.value===p){closeDialog();return}if(moveNode(id,target.value))closeDialog()},'primary')])}
+function deleteDialog(id){
+  const n=node(id),p=parentId(id);if(!n||!p)return;
+  const isFolder=n.type==='folder',hasChildren=isFolder&&n.children.length>0,option=select([['keep','폴더만 삭제하고 내부 항목은 상위 폴더로 이동'],['all','폴더와 내부 항목 모두 삭제']],'keep');
+  const body=[el('p','','“'+n.name+'”을(를) 삭제할까요?')];if(hasChildren)body.push(field('내부 로그 및 하위 폴더 처리',option));
+  if(isFolder)body.push(el('p','muted','삭제하기 전에 백업을 권장해요.'));
+  const save=()=>{
+    const removeAll=!hasChildren||option.value==='all';const ids=removeAll?descendants(id):new Set([id]);
+    if(hasChildren&&removeAll&&!confirm('하위 폴더와 로그를 모두 영구적으로 삭제할까요?'))return;
+    if(ids.has(selected)&&!discardOkay())return;
+    if(change(d=>{const siblings=d.nodes[p].children,index=siblings.indexOf(id);siblings.splice(index,1,...(!removeAll?d.nodes[id].children:[]));for(const k of ids)delete d.nodes[k]})){
+      for(const k of ids)delete ui.collapsedFolders[k];
+      if(ids.has(selected)){closeEdit();selected=p}
+      expandAncestors(selected);saveUI();closeDialog();renderTree();if(draft)updateCrumbs();else renderMain();toast('삭제했어요.');
     }
-
-    function loadData() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultData();
-      try { return JSON.parse(raw); } catch { return defaultData(); }
+  };
+  showDialog(isFolder?'폴더 삭제':'로그 삭제',body,[cancelButton(),button('삭제',save,'danger')])
+}
+function cleanName(value){return typeof value==='string'?value.trim():''}
+function parseChatFile(source){
+  const text=source.replace(/^\uFEFF/,'').trim();if(!text)throw Error('파일이 비어 있어요.');
+  let entries;
+  try{
+    const obj=JSON.parse(text);
+    if(Array.isArray(obj))entries=obj;
+    else if(isRecord(obj)&&Array.isArray(obj.messages))entries=[obj,...obj.messages];
+    else if(isRecord(obj)&&Array.isArray(obj.chat))entries=[obj,...obj.chat];
+    else entries=[obj];
+  }catch{
+    entries=text.split(/\r?\n/).filter(line=>line.trim()).map((line,i)=>{try{return JSON.parse(line)}catch{throw Error((i+1)+'번째 줄의 JSON 형식이 올바르지 않아요. 실리태번에서 내보낸 JSONL 파일을 선택해 주세요.')}});
+  }
+  if(!entries.every(isRecord))throw Error('지원하지 않는 채팅 파일 형식이에요.');
+  const header=entries.find(r=>r.user_name!==undefined||r.character_name!==undefined||r.chat_metadata!==undefined)||{};
+  let user=cleanName(header.user_name),char=cleanName(header.character_name);
+  if(['{{user}}','unused',''].includes(user.toLowerCase()))user='';
+  if(['{{char}}','unused',''].includes(char.toLowerCase()))char='';
+  const rows=[];
+  for(const r of entries){
+    const message=typeof r.mes==='string'?r.mes:typeof r.message==='string'?r.message:typeof r.content==='string'?r.content:null;
+    if(message===null){if(r===header||r.chat_metadata!==undefined||r.user_name!==undefined||r.character_name!==undefined||Array.isArray(r.messages)||Array.isArray(r.chat))continue;throw Error('대화 내용(mes 또는 content)이 없는 항목이 있어요. 파일 형식을 확인해 주세요.')}
+    const name=cleanName(r.name),role=String(r.role||'').toLowerCase();
+    const system=r.is_system===true||r.is_system==='true'||role==='system';
+    const isUser=!system&&(r.is_user===true||r.is_user==='true'||r.is_user===1||role==='user'||r.side==='right'||(r.is_user===undefined&&name&&((user&&name===user)||name==='{{user}}')));
+    const side=isUser?'right':'left';
+    if(!system&&isUser&&!user&&name&&name!=='{{user}}')user=name;
+    if(!system&&!isUser&&!char&&name&&name!=='{{char}}')char=name;
+    rows.push({side,message,name,...(system?{role:'system'}:{}),...(r.send_date!==undefined?{sendDate:String(r.send_date)}:{})});
+  }
+  if(!rows.length)throw Error('불러올 대화가 없어요.');
+  user=user||'나';char=char||'캐릭터';
+  for(const r of rows){
+    const base=r.side==='right'?user:char,macro=r.side==='right'?'{{user}}':'{{char}}';
+    if(!r.role&&(!r.name||r.name===base||r.name===macro))delete r.name;
+    else if(!r.name)delete r.name;
+  }
+  return {chatSettings:{leftName:char,rightName:user},chatMessages:rows};
+}
+async function readChatFile(file){if(!file)throw Error('채팅 파일을 선택해 주세요.');if(file.size>25*1024*1024)throw Error('파일이 너무 커요. 25MB 이하의 채팅 파일을 선택해 주세요.');return parseChatFile(await file.text())}
+function createPage(title,format,content,imported){
+  return {id:makeId('page'),type:'page',name:title,format,content:content||'',display:'bubble',chatSettings:{leftName:'캐릭터',rightName:'나',...(imported?.chatSettings||{})},chatMessages:imported?.chatMessages||[],source:imported?'sillytavern':'manual',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}
+}
+function newPageDialog(target=currentFolder(),importFirst=false){
+  const name=input(),parent=select(folderOptions(),target),source=select([['manual','직접 작성'],['file','실리태번 채팅 파일 불러오기']],importFirst?'file':'manual'),format=select([['chat','채팅 / 소설 로그'],['text','일반 텍스트'],['html','HTML']],'chat'),file=input('','file');
+  name.placeholder='예: 첫 만남';file.accept='.jsonl,.json,.txt,application/json,text/plain,application/x-ndjson';
+  const fileField=field('채팅 파일 (.jsonl / .json)',file),formatField=field('기록 형식',format),err=el('p','danger');err.setAttribute('role','alert');
+  function sync(){fileField.hidden=source.value!=='file';formatField.hidden=source.value==='file';saveButton.textContent=source.value==='file'?'불러오기':'만들기'}
+  file.addEventListener('change',()=>{if(file.files[0]&&!name.value.trim())name.value=file.files[0].name.replace(/\.(jsonl|json|txt)$/i,'')});
+  source.addEventListener('change',sync);
+  async function save(){
+    if(!name.value.trim()){err.textContent='로그 이름을 입력해 주세요.';name.focus();return}
+    if(!discardOkay())return;saveButton.disabled=true;err.textContent='';
+    try{
+      const version=dialogVersion;
+      const imported=source.value==='file'?await readChatFile(file.files[0]):null;
+      if(version!==dialogVersion||!$('dialog').open)return;
+      const page=createPage(name.value.trim(),imported?'chat':format.value,'',imported);
+      if(!change(d=>{d.nodes[page.id]=page;d.nodes[parent.value].children.push(page.id)}))return;
+      closeEdit();closeDialog();$('search').value='';selectNode(page.id);
+      if(imported)toast(imported.chatMessages.length+'개의 대화를 불러왔어요.');else startEdit();
+    }catch(e){err.textContent=e.message}finally{saveButton.disabled=false}
+  }
+  const saveButton=button('만들기',save,'primary');
+  showDialog('새 로그',[field('로그 이름',name),field('만들 위치',parent),field('작성 방식',source),formatField,fileField,err],[cancelButton(),saveButton]);sync();onEnter(name,save);name.focus();
+}
+function chatSettings(n){const s=isRecord(n.chatSettings)?n.chatSettings:{};return {...s,leftName:typeof s.leftName==='string'?s.leftName:'캐릭터',rightName:typeof s.rightName==='string'?s.rightName:'나'}}
+function substitute(text,n,row){const s={...chatSettings(n),...(isRecord(row?.macroNames)?row.macroNames:{})};return String(text).replace(/\{\{char\}\}/gi,()=>s.leftName||'캐릭터').replace(/\{\{user\}\}/gi,()=>s.rightName||'나')}
+function labelFor(row,n){const s=chatSettings(n);return substitute((typeof row.name==='string'&&row.name)|| (row.role==='system'?'시스템':row.side==='right'?s.rightName||'나':s.leftName||'캐릭터'),n)}
+// Safe lightweight Markdown: only text, links with http(s), emphasis, code and strikethrough.
+// All original text stays in the data; no raw HTML or scripts are executed in chat mode.
+function formatMarkdown(text){
+  const container=el('div','message-text');const pattern=/(\x60[^\x60\n]+\x60|\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|\*[^*\n]+\*|_[^_\n]+_|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g;
+  let last=0;
+  for(const match of text.matchAll(pattern)){
+    container.append(document.createTextNode(text.slice(last,match.index)));
+    const token=match[0];let piece;
+    if(token[0]==='['){const m=token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);piece=el('a','',m[1]);piece.href=m[2];piece.target='_blank';piece.rel='noopener noreferrer'}
+    else if(token[0]==='\x60')piece=el('code','',token.slice(1,-1));
+    else if(token.startsWith('**')||token.startsWith('__'))piece=el('strong','',token.slice(2,-2));
+    else if(token.startsWith('~~'))piece=el('s','',token.slice(2,-2));
+    else piece=el('em','',token.slice(1,-1));
+    container.append(piece);last=match.index+token.length;
+  }
+  container.append(document.createTextNode(text.slice(last)));return container;
+}
+function safeAvatar(value){return typeof value==='string'&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(value)&&value.length<350000}
+function avatar(name,src){if(safeAvatar(src)){const im=el('img','avatar');im.src=src;im.alt=name+' 프로필';return im}const a=el('div','avatar',Array.from(String(name||'?'))[0]);a.setAttribute('aria-hidden','true');return a}
+function rowSide(row){return row.role==='system'?'system':row.side==='right'?'right':'left'}
+function renderChat(n,mode){
+  const rows=Array.isArray(n.chatMessages)?n.chatMessages:[],s=chatSettings(n),thread=el('div',mode==='novel'?'novel-thread':'chat-thread');
+  for(const row of rows){
+    const side=rowSide(row),name=labelFor(row,n),av=theme.showAvatars&&side!=='system'?avatar(name,side==='right'?s.rightAvatar:s.leftAvatar):null;
+    const content=formatMarkdown(substitute(row.message,n,row));
+    if(mode==='novel'){
+      const block=el('article','novel-block '+side),title=append(el('div','novel-name'),av,el('span','',name));content.classList.add('novel-content');append(block,title,content);thread.append(block);
+    }else{
+      const block=el('article','chat-row '+side),bubble=append(el('div','chat-bubble'),content),text=append(el('div','chat-copy'),el('div','chat-name',name),bubble);append(block,av,text);thread.append(block);
     }
-
-    function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data)); }
-
-    function loadUiState() {
-      const raw = localStorage.getItem(UI_KEY);
-      if (!raw) return { collapsedFolders: {}, themePanelOpen: true };
-      try {
-        return { collapsedFolders: {}, themePanelOpen: true, ...JSON.parse(raw) };
-      } catch {
-        return { collapsedFolders: {}, themePanelOpen: true };
+  }
+  if(!rows.length)thread.append(el('p','muted','아직 대화가 없어요. 편집에서 작성하거나 파일을 불러와 주세요.'));
+  return thread;
+}
+function renderPage(n){
+  const shell=el('div','page-shell'),header=el('header','page-header'),title=el('h1','',n.name),frmt=n.format||'chat';
+  const detail=frmt==='chat'?(n.chatMessages||[]).length+'개의 대화'+(n.source==='sillytavern'?' · 실리태번 로그':''):frmt==='text'?'일반 텍스트':'HTML';
+  append(header,title,el('div','page-meta',detail));const body=el('div','page-body');
+  if(frmt==='chat')body.append(renderChat(n,n.display==='novel'?'novel':'bubble'));
+  else if(frmt==='html'){
+    const frame=el('iframe','html-frame');frame.title='HTML 미리보기';frame.setAttribute('sandbox','');frame.srcdoc='<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; img-src data: https:; font-src data:; media-src data: https:"><style>body{margin:16px;overflow-wrap:anywhere;font-family:system-ui}img{max-width:100%}</style>'+String(n.content||'');body.append(frame);
+  }else body.append(el('div','text-preview',String(n.content||'내용이 없어요.')));
+  return append(shell,header,body);
+}
+function renderFolder(n){
+  const shell=el('div','page-shell'),heading=append(el('header','page-header'),el('h1','',n.id===data.rootId?'내 보관함':n.name),el('div','page-meta',n.children.length+'개의 항목'));
+  shell.append(heading);const cards=el('div','folder-grid');
+  for(const id of n.children){const child=node(id);if(!child)continue;const b=button('',()=>selectNode(id),'folder-card');append(b,el('strong','', (child.icon||(child.type==='folder'?'📁':'📄'))+' '+child.name),el('span','small muted',child.type==='folder'?child.children.length+'개의 항목':child.format==='chat'?(child.chatMessages||[]).length+'개의 대화':child.format==='html'?'HTML':'텍스트'));cards.append(b)}
+  if(cards.children.length)shell.append(cards);else{
+    const empty=el('div','empty');append(empty,el('div','empty-mark','♡'),el('h2','','아직 기록이 없어요'),el('p','','실리태번에서 나눈 대화를 불러오거나 직접 새로운 기록을 만들어 보세요.'),append(el('div','row wrap'),button('파일 불러오기',()=>newPageDialog(n.id,true),'primary'),button('직접 작성',()=>newPageDialog(n.id,false))));
+    shell.append(empty);
+  }
+  return shell;
+}
+function status(){const t=$('topStatus');t.textContent=brokenData?'저장 데이터 확인 필요':editDirty?'저장되지 않은 수정':'로컬 저장';t.classList.toggle('dirty',editDirty)}
+function updateCrumbs(){const n=node();$('crumbs').textContent=n?pathName(n.id):'내 보관함';status()}
+function renderMain(opts={}){
+  const n=node()||root(),workspace=$('workspace'),toolbar=$('toolbar'),oldScroll=workspace.scrollTop;
+  updateCrumbs();toolbar.replaceChildren();workspace.replaceChildren();toolbar.hidden=false;
+  if(n.type==='folder'){
+    append(toolbar,button('＋ 폴더',()=>newFolderDialog(n.id)),button('＋ 로그',()=>newPageDialog(n.id,false)),button('↥ 불러오기',()=>newPageDialog(n.id,true),'primary'),el('div','spacer'),button('···',()=>openItemMenu(n.id),'icon-btn','폴더 관리'));
+    workspace.append(renderFolder(n));
+  }else if(draft){
+    append(toolbar,button('← 감상 모드',()=>{if(discardOkay()){closeEdit();renderMain()}}),el('div','spacer'),button(draftPreview?'편집으로 돌아가기':'미리보기',()=>{if(editingMessageIndex!==null){toast('수정 중인 대화를 먼저 적용하거나 취소해 주세요.');return}draftPreview=!draftPreview;renderMain()}),button('저장',saveDraft,'primary'));
+    workspace.append(draftPreview?renderPage(draft):renderEdit());
+  }else{
+    if(n.format==='chat'||!n.format){
+      const seg=el('div','segmented');for(const [mode,label] of [['bubble','말풍선형'],['novel','소설형']]){
+        const b=button(label,()=>{if(change(d=>d.nodes[n.id].display=mode))renderMain({keepScroll:true})});b.setAttribute('aria-pressed',String((n.display==='novel'?'novel':'bubble')===mode));seg.append(b)
+      }toolbar.append(seg)
+    }
+    append(toolbar,el('div','spacer'),button('편집',startEdit,'primary'),button('↥ 파일 불러오기',()=>{startEdit();importDialog()}),button('⛶',toggleFullscreen,'icon-btn','전체 화면'),button('···',()=>openItemMenu(n.id),'icon-btn','로그 관리'));
+    workspace.append(renderPage(n));
+  }
+  workspace.scrollTop=opts.keepScroll?oldScroll:0;
+}
+function toggleFullscreen(){if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>toast('전체 화면을 닫을 수 없어요.'))}else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast('이 브라우저에서는 전체 화면을 열 수 없어요.'));else{sideHidden=true;syncSidebar();toast('사이드바를 숨겼어요.')}}
+function startEdit(){const n=node();if(!n||n.type!=='page'||draft)return;draft=copy(n);draft.chatSettings=chatSettings(n);draft.chatMessages=Array.isArray(n.chatMessages)?copy(n.chatMessages):[];draft.format=['chat','text','html'].includes(n.format)?n.format:'chat';editDirty=false;renderMain()}
+function markDirty(){editDirty=true;status()}
+function saveDraft(){
+  if(!draft)return;
+  if(editingMessageIndex!==null){toast('수정 중인 대화의 수정 적용 또는 취소를 먼저 눌러 주세요.');return}
+  if(draft.pendingMessage?.text?.trim()){if(!confirm('입력창에 아직 추가하지 않은 대화가 있어요. 이 대화도 추가하고 저장할까요?'))return;const p=draft.pendingMessage;draft.chatMessages.push({side:p.side==='right'?'right':'left',message:p.text,...(p.side==='system'?{role:'system'}:{})});delete draft.pendingMessage}
+  if(!draft.name.trim()){toast('로그 이름을 입력해 주세요.');return}
+  const saved=copy(draft);delete saved.pendingMessage;saved.name=saved.name.trim();saved.updatedAt=new Date().toISOString();
+  saved.chatSettings.leftName=saved.chatSettings.leftName.trim()||'캐릭터';saved.chatSettings.rightName=saved.chatSettings.rightName.trim()||'나';
+  if(change(d=>{if(!own(d.nodes,saved.id))throw Error('로그를 찾지 못했어요.');d.nodes[saved.id]=saved})){
+    closeEdit();renderTree();renderMain();toast('로그를 저장했어요.');
+  }
+}
+function draftChange(key,value){if(!draft)return;draft[key]=value;markDirty()}
+function refreshEditor(){renderMain({keepScroll:true})}
+async function readAvatar(file){
+  if(!file||!/^image\/(jpeg|png|webp|gif)$/i.test(file.type))throw Error('PNG, JPG, WebP 또는 GIF 이미지를 선택해 주세요.');
+  if(file.size>15*1024*1024)throw Error('15MB 이하의 이미지를 선택해 주세요.');
+  const url=URL.createObjectURL(file);
+  try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=c.height=160;const ctx=c.getContext('2d'),s=Math.min(img.naturalWidth,img.naturalHeight);ctx.drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,160,160);return c.toDataURL('image/webp',.85)}finally{URL.revokeObjectURL(url)}
+}
+function avatarEdit(side){
+  const s=draft.chatSettings,prefix=side==='left'?'left':'right',name=s[prefix+'Name'],src=s[prefix+'Avatar'],row=el('div','avatar-setting'),file=input('','file');file.accept='image/png,image/jpeg,image/webp,image/gif';file.hidden=true;
+  file.addEventListener('change',async()=>{const id=draft?.id;try{const result=await readAvatar(file.files[0]);if(draft?.id===id){draft.chatSettings[prefix+'Avatar']=result;markDirty();refreshEditor()}}catch(e){toast(e.message)}});
+  append(row,avatar(name,src),file,button('이미지 선택',()=>file.click()),src?button('삭제',()=>{delete draft.chatSettings[prefix+'Avatar'];markDirty();refreshEditor()},'danger'):null);return row;
+}
+let editingMessageIndex=null, editingMessage=null, draftPreview=false;
+function renderEdit(){
+  const shell=el('div','edit-shell'),n=draft,title=input(n.name),format=select([['chat','채팅 / 소설 로그'],['text','일반 텍스트'],['html','HTML']],n.format),header=el('div','edit-card');
+  title.addEventListener('input',()=>draftChange('name',title.value));format.addEventListener('change',()=>{if(editingMessageIndex!==null){format.value=draft.format;toast('수정 중인 대화를 먼저 적용하거나 취소해 주세요.');return}draftChange('format',format.value);refreshEditor()});
+  append(header,el('h2','','로그 설정'),append(el('div','two'),field('로그 이름',title),field('기록 형식',format)),button('↥ 실리태번 파일 불러오기',importDialog));
+  shell.append(header);
+  if(n.format!=='chat'){
+    const editor=el('textarea');editor.rows=14;editor.value=String(n.content||'');editor.placeholder='내용을 입력해 주세요.';editor.addEventListener('input',()=>draftChange('content',editor.value));shell.append(append(el('div','edit-card'),field(n.format==='html'?'HTML 코드':'내용',editor),el('p','small muted',n.format==='html'?'HTML은 저장 후 감상 화면에서 안전한 미리보기로 표시돼요.':'저장 버튼을 눌러 변경사항을 저장해 주세요.')));return shell;
+  }
+  const names=el('div','edit-card'),left=input(n.chatSettings.leftName),right=input(n.chatSettings.rightName);
+  left.addEventListener('input',()=>{draft.chatSettings.leftName=left.value;markDirty()});right.addEventListener('input',()=>{draft.chatSettings.rightName=right.value;markDirty()});
+  const leftBox=append(el('div','field'),field('캐릭터 이름 (왼쪽)',left),avatarEdit('left')),rightBox=append(el('div','field'),field('유저 이름 (오른쪽)',right),avatarEdit('right'));
+  append(names,el('h2','','화자 및 프로필'),append(el('div','two'),leftBox,rightBox));shell.append(names);
+  const compose=el('div','edit-card'),side=select([['left','캐릭터'],['right','유저'],['system','시스템']],'left'),message=el('textarea');message.placeholder='대사 또는 지문을 입력하세요. (Enter: 추가 / Shift+Enter: 줄바꿈)';message.rows=3;
+  if(n.pendingMessage){message.value=n.pendingMessage.text||'';side.value=n.pendingMessage.side||'left'}
+  function track(){if(message.value){n.pendingMessage={text:message.value,side:side.value};markDirty()}else delete n.pendingMessage}
+  message.addEventListener('input',track);side.addEventListener('change',track);
+  function add(){
+    if(!message.value.trim())return;
+    n.chatMessages.push({side:side.value==='right'?'right':'left',message:message.value,...(side.value==='system'?{role:'system'}:{})});delete n.pendingMessage;message.value='';markDirty();renderMessages();message.focus();
+  }
+  message.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();add()}});
+  append(compose,el('h2','','대화 작성'),append(el('div','composer'),side,message,button('대화 추가',add,'primary')));shell.append(compose);
+  const listCard=el('div','edit-card'),count=el('h2'),list=el('div','message-list');
+  let maxVisible=150;
+  function renderMessages(){
+    count.textContent='대화 목록 ('+n.chatMessages.length+')';list.replaceChildren();
+    n.chatMessages.slice(0,maxVisible).forEach((r,i)=>{
+      const row=el('article','edit-message'),meta=append(el('div','row wrap'),el('strong','small',String(i+1)+'. '+labelFor(r,n)),el('div','spacer'));
+      if(editingMessageIndex===i){
+        const editSide=select([['left','캐릭터'],['right','유저'],['system','시스템']],editingMessage?.side||rowSide(r)),editName=input(editingMessage?.name??r.name??''),editText=el('textarea');editText.value=editingMessage?.text??r.message;editText.rows=4;editName.placeholder='기본 이름 사용';
+        function trackEdit(){editingMessage={side:editSide.value,name:editName.value,text:editText.value};markDirty()}
+        editSide.addEventListener('change',trackEdit);editName.addEventListener('input',trackEdit);editText.addEventListener('input',trackEdit);
+        const save=()=>{r.side=editSide.value==='right'?'right':'left';if(editSide.value==='system')r.role='system';else delete r.role;if(editName.value.trim())r.name=editName.value.trim();else delete r.name;r.message=editText.value;editingMessageIndex=null;editingMessage=null;markDirty();renderMessages()};
+        append(row,meta,append(el('div','two'),field('화자',editSide),field('개별 이름 (선택)',editName)),editText,append(el('div','row'),button('수정 적용',save,'primary'),button('취소',()=>{editingMessageIndex=null;editingMessage=null;renderMessages()})));
+      }else{
+        const actions=el('div','message-actions'),up=button('↑',()=>{[n.chatMessages[i-1],n.chatMessages[i]]=[n.chatMessages[i],n.chatMessages[i-1]];markDirty();renderMessages()},'','위로 이동'),down=button('↓',()=>{[n.chatMessages[i+1],n.chatMessages[i]]=[n.chatMessages[i],n.chatMessages[i+1]];maxVisible=Math.max(maxVisible,i+2);markDirty();renderMessages()},'','아래로 이동');
+        up.disabled=i===0||editingMessageIndex!==null;down.disabled=i===n.chatMessages.length-1||editingMessageIndex!==null;
+        append(actions,up,down,button('수정',()=>{if(editingMessageIndex!==null)return toast('현재 대화를 먼저 적용하거나 취소해 주세요.');editingMessageIndex=i;editingMessage=null;renderMessages()}),button('삭제',()=>{if(editingMessageIndex!==null)return toast('현재 대화를 먼저 적용하거나 취소해 주세요.');if(confirm('이 대화를 삭제할까요?')){n.chatMessages.splice(i,1);editingMessageIndex=null;markDirty();renderMessages()}},'danger'));
+        meta.append(actions);append(row,meta,formatMarkdown(substitute(r.message,n,r)));
       }
-    }
-
-    function saveUiState() {
-      localStorage.setItem(UI_KEY, JSON.stringify(state.ui));
-    }
-
-    function loadThemePresets() {
-      const raw = localStorage.getItem(THEME_PRESETS_KEY);
-      if (!raw) return {};
-      try {
-        return JSON.parse(raw);
-      } catch {
-        return {};
+      list.append(row);
+    });
+    if(n.chatMessages.length>maxVisible)list.append(button('다음 150개 더 보기',()=>{maxVisible+=150;renderMessages()}));
+    if(!n.chatMessages.length)list.append(el('p','muted small','아직 대화가 없어요.'));
+  }
+  append(listCard,append(el('div','row'),count,el('div','spacer'),button('전체 삭제',()=>{if(editingMessageIndex!==null)return toast('현재 대화를 먼저 적용하거나 취소해 주세요.');if(n.chatMessages.length&&confirm('이 로그의 모든 대화를 삭제할까요? 저장하기 전까지는 취소할 수 있어요.')){n.chatMessages=[];editingMessageIndex=null;markDirty();renderMessages()}},'danger')),list);
+  shell.append(listCard);renderMessages();return shell;
+}
+function importDialog(){
+  if(!draft)return;if(editingMessageIndex!==null)return toast('수정 중인 대화를 먼저 적용하거나 취소해 주세요.');const file=input('','file');file.accept='.jsonl,.json,.txt,application/json,text/plain';const strategy=select([['append','현재 대화 뒤에 추가'],['replace','현재 대화를 교체']],'append'),err=el('p','danger');err.setAttribute('role','alert');
+  const save=button('불러오기',async()=>{
+    save.disabled=true;try{
+      const version=dialogVersion,id=draft.id;const imported=await readChatFile(file.files[0]);
+      if(version!==dialogVersion||!$('dialog').open||draft?.id!==id)return;
+      if(strategy.value==='replace'&&draft.chatMessages.length&&!confirm('기존 대화가 불러온 파일로 교체됩니다. 진행할까요?'))return;
+      const empty=!draft.chatMessages.length;
+      if(strategy.value==='replace'||empty){draft.chatMessages=imported.chatMessages;draft.chatSettings={...draft.chatSettings,...imported.chatSettings}}
+      else{
+        const sourceNames=imported.chatSettings,dest=draft.chatSettings;
+        for(const r of imported.chatMessages){if(!r.name&&r.role!=='system'){const k=r.side==='right'?'rightName':'leftName';if(sourceNames[k]!==dest[k])r.name=sourceNames[k]}if(sourceNames.leftName!==dest.leftName||sourceNames.rightName!==dest.rightName)r.macroNames={leftName:sourceNames.leftName,rightName:sourceNames.rightName}}
+        draft.chatMessages=draft.chatMessages.concat(imported.chatMessages);
       }
-    }
-
-    function saveThemePresets() {
-      localStorage.setItem(THEME_PRESETS_KEY, JSON.stringify(state.themePresets));
-    }
-
-    function getDefaultTheme() {
-      return {
-        themeColor: "#4f46e5",
-        bg: "#ffffff",
-        card: "#ffffff",
-        text: "#37352f",
-        border: "#ecebe8",
-        bubbleLeft: "#ffffff",
-        bubbleRight: "#e6e9ff"
-      };
-    }
-
-    function applyTheme(settings) {
-      document.documentElement.style.setProperty("--theme-color", settings.themeColor);
-      document.documentElement.style.setProperty("--bg", settings.bg);
-      document.documentElement.style.setProperty("--card-bg", settings.card);
-      document.documentElement.style.setProperty("--text", settings.text);
-      document.documentElement.style.setProperty("--line", settings.border);
-      document.documentElement.style.setProperty("--bubble-left-bg", settings.bubbleLeft);
-      document.documentElement.style.setProperty("--bubble-right-bg", settings.bubbleRight);
-
-      els.themePicker.value = settings.themeColor;
-      els.bgPicker.value = settings.bg;
-      els.cardPicker.value = settings.card;
-      els.textPicker.value = settings.text;
-      els.borderPicker.value = settings.border;
-      els.leftBubblePicker.value = settings.bubbleLeft;
-      els.rightBubblePicker.value = settings.bubbleRight;
-    }
-
-    function readThemeFromInputs() {
-      return {
-        themeColor: els.themePicker.value,
-        bg: els.bgPicker.value,
-        card: els.cardPicker.value,
-        text: els.textPicker.value,
-        border: els.borderPicker.value,
-        bubbleLeft: els.leftBubblePicker.value,
-        bubbleRight: els.rightBubblePicker.value
-      };
-    }
-
-    function saveTheme() {
-      const next = readThemeFromInputs();
-      applyTheme(next);
-      localStorage.setItem(THEME_KEY, JSON.stringify(next));
-    }
-
-    function renderThemePresetOptions() {
-      const names = Object.keys(state.themePresets);
-      els.themePresetSelect.innerHTML = "";
-      if (!names.length) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = "저장된 테마 없음";
-        els.themePresetSelect.appendChild(opt);
-        return;
-      }
-
-      names.forEach((name) => {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        els.themePresetSelect.appendChild(opt);
-      });
-    }
-
-    function saveCurrentAsPreset() {
-      const name = els.themePresetName.value.trim();
-      if (!name) return alert("테마 이름을 입력해주세요.");
-      state.themePresets[name] = readThemeFromInputs();
-      saveThemePresets();
-      renderThemePresetOptions();
-      els.themePresetSelect.value = name;
-      els.themePresetName.value = "";
-    }
-
-    function loadSelectedPreset() {
-      const name = els.themePresetSelect.value;
-      if (!name || !state.themePresets[name]) return;
-      applyTheme(state.themePresets[name]);
-      localStorage.setItem(THEME_KEY, JSON.stringify(state.themePresets[name]));
-    }
-
-    function deleteSelectedPreset() {
-      const name = els.themePresetSelect.value;
-      if (!name || !state.themePresets[name]) return;
-      delete state.themePresets[name];
-      saveThemePresets();
-      renderThemePresetOptions();
-    }
-
-    function initTheme() {
-      const raw = localStorage.getItem(THEME_KEY);
-      const defaults = getDefaultTheme();
-      let theme = defaults;
-
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          theme = { ...defaults, ...parsed };
-        } catch {
-          theme = { ...defaults, themeColor: raw };
-        }
-      }
-
-      applyTheme(theme);
-      els.themePicker.addEventListener("input", saveTheme);
-      els.bgPicker.addEventListener("input", saveTheme);
-      els.cardPicker.addEventListener("input", saveTheme);
-      els.textPicker.addEventListener("input", saveTheme);
-      els.borderPicker.addEventListener("input", saveTheme);
-      els.leftBubblePicker.addEventListener("input", saveTheme);
-      els.rightBubblePicker.addEventListener("input", saveTheme);
-      renderThemePresetOptions();
-      els.saveThemePresetBtn.addEventListener("click", saveCurrentAsPreset);
-      els.loadThemePresetBtn.addEventListener("click", loadSelectedPreset);
-      els.deleteThemePresetBtn.addEventListener("click", deleteSelectedPreset);
-      els.themePanel.open = state.ui.themePanelOpen;
-      els.themePanel.addEventListener("toggle", () => {
-        state.ui.themePanelOpen = els.themePanel.open;
-        saveUiState();
-      });
-    }
-
-    function getNode(id) { return state.data.nodes[id]; }
-    function getSelectedNode() { return state.selectedId ? getNode(state.selectedId) : null; }
-
-    function getCreateTargetFolder() {
-      if (!els.createAsChild.checked) {
-        return getNode(state.data.rootId);
-      }
-      const selected = getSelectedNode();
-      if (!selected) return getNode(state.data.rootId);
-      if (selected.type === "folder") return selected;
-      const parentId = findParent(state.data.rootId, selected.id);
-      return parentId ? getNode(parentId) : getNode(state.data.rootId);
-    }
-
-    function addFolder() {
-      const name = els.folderName.value.trim();
-      if (!name) return alert("폴더 이름을 입력해주세요.");
-      const parent = getCreateTargetFolder();
-      if (!parent) return alert("폴더를 선택한 상태에서 하위 폴더를 생성할 수 있어요.");
-
-      const id = createId("folder");
-      state.data.nodes[id] = { id, type: "folder", name, children: [] };
-      parent.children.push(id);
-      saveData();
-      els.folderName.value = "";
-      renderTree();
-    }
-
-    function addPage() {
-      const name = els.pageName.value.trim();
-      if (!name) return alert("페이지 이름을 입력해주세요.");
-      const parent = getCreateTargetFolder();
-      if (!parent) return alert("페이지를 만들 폴더를 먼저 선택해주세요.");
-
-      const id = createId("page");
-      state.data.nodes[id] = {
-        id,
-        type: "page",
-        name,
-        format: "chat",
-        content: "",
-        chatSettings: { leftName: "나", rightName: "AI" },
-        chatMessages: []
-      };
-      parent.children.push(id);
-      state.selectedId = id;
-      saveData();
-      els.pageName.value = "";
-      renderTree();
-      renderEditor();
-    }
-
-    function deleteSelected() {
-      const node = getSelectedNode();
-      if (!node) return;
-      deleteNodeById(node.id);
-    }
-
-    function deleteNodeById(nodeId) {
-      const node = getNode(nodeId);
-      if (!node) return;
-      if (node.id === state.data.rootId) return alert("루트 폴더는 삭제할 수 없습니다.");
-
-      if (!confirm(`정말 '${node.name}'을(를) 삭제할까요? 하위 내용도 함께 삭제됩니다.`)) return;
-
-      const parentId = findParent(state.data.rootId, node.id);
-      if (parentId) {
-        const parent = getNode(parentId);
-        parent.children = parent.children.filter((id) => id !== node.id);
-      }
-      removeNodeRecursive(nodeId);
-      state.selectedId = null;
-      saveData();
-      renderTree();
-      renderEditor();
-    }
-
-    function removeNodeRecursive(id) {
-      const node = getNode(id);
-      if (!node) return;
-      if (node.type === "folder") node.children.forEach(removeNodeRecursive);
-      delete state.data.nodes[id];
-    }
-
-    function findParent(currentId, targetId) {
-      const current = getNode(currentId);
-      if (!current || current.type !== "folder") return null;
-      if (current.children.includes(targetId)) return current.id;
-
-      for (const childId of current.children) {
-        const child = getNode(childId);
-        if (child?.type === "folder") {
-          const found = findParent(childId, targetId);
-          if (found) return found;
-        }
-      }
-      return null;
-    }
-
-    function isDescendant(folderId, possibleDescendantId) {
-      const folder = getNode(folderId);
-      if (!folder || folder.type !== "folder") return false;
-      if (folder.children.includes(possibleDescendantId)) return true;
-      return folder.children.some((childId) => {
-        const child = getNode(childId);
-        return child?.type === "folder" && isDescendant(childId, possibleDescendantId);
-      });
-    }
-
-    function buildFolderPathMap(folderId, prefix = "") {
-      const folder = getNode(folderId);
-      if (!folder || folder.type !== "folder") return [];
-      const currentPath = prefix ? `${prefix} / ${folder.name}` : folder.name;
-      const result = [{ id: folder.id, path: currentPath }];
-      folder.children.forEach((childId) => {
-        const child = getNode(childId);
-        if (child?.type === "folder") {
-          result.push(...buildFolderPathMap(childId, currentPath));
-        }
-      });
-      return result;
-    }
-
-    function renderMoveTargets() {
-      const folders = buildFolderPathMap(state.data.rootId);
-      els.moveTargetFolder.innerHTML = folders
-        .map((f) => `<option value="${f.id}">${escapeHtml(f.path)}</option>`)
-        .join("");
-    }
-
-    function moveSelectedToFolder() {
-      const node = getSelectedNode();
-      if (!node || node.id === state.data.rootId) return alert("이동할 항목을 선택해주세요.");
-
-      const targetFolderId = els.moveTargetFolder.value;
-      if (!canMoveNodeToFolder(node.id, targetFolderId)) {
-        return alert("폴더를 자기 자신 또는 하위 폴더로 이동할 수 없습니다.");
-      }
-      moveNodeToFolder(node.id, targetFolderId);
-    }
-
-    function canMoveNodeToFolder(nodeId, targetFolderId) {
-      const node = getNode(nodeId);
-      const targetFolder = getNode(targetFolderId);
-      if (!node || !targetFolder || targetFolder.type !== "folder") return false;
-      if (node.id === state.data.rootId) return false;
-      if (node.id === targetFolderId) return false;
-      if (node.type === "folder" && isDescendant(node.id, targetFolderId)) return false;
-      return true;
-    }
-
-    function moveNodeToFolder(nodeId, targetFolderId) {
-      if (!canMoveNodeToFolder(nodeId, targetFolderId)) return;
-      const oldParentId = findParent(state.data.rootId, nodeId);
-      if (!oldParentId) return;
-      const oldParent = getNode(oldParentId);
-      const targetFolder = getNode(targetFolderId);
-      oldParent.children = oldParent.children.filter((id) => id !== nodeId);
-      targetFolder.children.push(nodeId);
-      saveData();
-      renderTree();
-      renderEditor();
-    }
-
-    function renderTree() {
-      const root = getNode(state.data.rootId);
-      els.tree.innerHTML = "";
-      if (!root.children.length) {
-        els.tree.innerHTML = "<p class='subtle'>아직 폴더/페이지가 없습니다. 새로 만들어보세요.</p>";
-      } else {
-        root.children.forEach((childId) => {
-          const child = getNode(childId);
-          if (!child) return;
-          els.tree.appendChild(renderNode(child));
-        });
-      }
-      renderMoveTargets();
-    }
-
-    function renderNode(node) {
-      const wrapper = document.createElement("div");
-      wrapper.className = "tree-node";
-
-      const item = document.createElement("div");
-      item.className = `tree-item ${state.selectedId === node.id ? "active" : ""}`;
-      const isFolder = node.type === "folder";
-      const collapsed = Boolean(state.ui.collapsedFolders[node.id]);
-      item.draggable = node.id !== state.data.rootId;
-      item.innerHTML = `
-        <span class="folder-toggle">${isFolder ? (collapsed ? "▸" : "▾") : ""}</span>
-        <span class="emoji">${isFolder ? "📁" : "📝"}</span>
-        <span class="tree-label">${escapeHtml(node.name)}</span>
-        <span class="tree-actions">
-          ${node.id !== state.data.rootId ? `<button class="icon-btn" data-delete-node="${node.id}">삭제</button>` : ""}
-        </span>
-      `;
-
-      const toggleEl = item.querySelector(".folder-toggle");
-      const nameEl = item.querySelector(".tree-label");
-      const deleteBtn = item.querySelector("[data-delete-node]");
-
-      if (isFolder) {
-        toggleEl.onclick = (e) => {
-          e.stopPropagation();
-          state.ui.collapsedFolders[node.id] = !collapsed;
-          saveUiState();
-          renderTree();
-        };
-      }
-
-      nameEl.onclick = () => {
-        state.selectedId = node.id;
-        renderTree();
-        renderEditor();
-      };
-      if (deleteBtn) {
-        deleteBtn.onclick = (e) => {
-          e.stopPropagation();
-          deleteNodeById(node.id);
-        };
-      }
-
-      item.addEventListener("dragstart", (e) => {
-        e.dataTransfer.setData("text/plain", node.id);
-        e.dataTransfer.effectAllowed = "move";
-      });
-
-      if (isFolder) {
-        item.addEventListener("dragover", (e) => {
-          const draggingId = e.dataTransfer.getData("text/plain");
-          if (!canMoveNodeToFolder(draggingId, node.id)) return;
-          e.preventDefault();
-          item.classList.add("drag-over");
-          e.dataTransfer.dropEffect = "move";
-        });
-        item.addEventListener("dragleave", () => {
-          item.classList.remove("drag-over");
-        });
-        item.addEventListener("drop", (e) => {
-          e.preventDefault();
-          item.classList.remove("drag-over");
-          const draggingId = e.dataTransfer.getData("text/plain");
-          moveNodeToFolder(draggingId, node.id);
-        });
-      }
-      wrapper.appendChild(item);
-
-      if (node.type === "folder" && node.children.length && !collapsed) {
-        const ul = document.createElement("ul");
-        node.children.forEach((childId) => {
-          const child = getNode(childId);
-          if (!child) return;
-          const li = document.createElement("li");
-          li.appendChild(renderNode(child));
-          ul.appendChild(li);
-        });
-        wrapper.appendChild(ul);
-      }
-      return wrapper;
-    }
-
-    function renderEditor() {
-      const node = getSelectedNode();
-      if (!node || node.type !== "page") {
-        els.currentTarget.textContent = "페이지를 선택하거나 생성하세요";
-        els.pageType.value = "chat";
-        els.content.value = "";
-        els.content.disabled = true;
-        els.pageType.disabled = true;
-        els.leftName.value = "";
-        els.rightName.value = "";
-        els.leftName.disabled = true;
-        els.rightName.disabled = true;
-        els.chatSettings.style.display = "none";
-        els.chatComposer.style.display = "none";
-        state.editingChatIndex = null;
-        els.addChatBtn.textContent = "대화 추가";
-        els.saveBtn.disabled = true;
-        els.preview.innerHTML = "<p class='subtle'>오른쪽 기능은 페이지 선택 시 활성화됩니다.</p>";
-        return;
-      }
-
-      if (!node.chatSettings) {
-        node.chatSettings = { leftName: "나", rightName: "AI" };
-      }
-      if (!Array.isArray(node.chatMessages)) {
-        node.chatMessages = [];
-      }
-
-      els.currentTarget.textContent = node.name;
-      els.pageType.disabled = false;
-      els.content.disabled = false;
-      els.saveBtn.disabled = false;
-      els.pageType.value = node.format || "chat";
-      els.leftName.value = node.chatSettings.leftName || "나";
-      els.rightName.value = node.chatSettings.rightName || "AI";
-      els.content.value = node.content || "";
-      state.editingChatIndex = null;
-      els.addChatBtn.textContent = "대화 추가";
-      toggleChatSettings();
-      resizeChatInput();
-      renderChatList();
-      updatePreview();
-    }
-
-    function saveCurrentPage() {
-      const node = getSelectedNode();
-      if (!node || node.type !== "page") return;
-      node.format = els.pageType.value;
-      node.content = els.content.value;
-      node.chatSettings = {
-        leftName: els.leftName.value.trim() || "나",
-        rightName: els.rightName.value.trim() || "AI"
-      };
-      saveData();
-      updatePreview();
-      alert("저장되었습니다.");
-    }
-
-    function toggleChatSettings() {
-      const isChat = els.pageType.value === "chat";
-      els.chatSettings.style.display = isChat ? "grid" : "none";
-      els.leftName.disabled = !isChat;
-      els.rightName.disabled = !isChat;
-      els.chatComposer.style.display = isChat ? "block" : "none";
-      els.contentCard.style.display = isChat ? "none" : "block";
-    }
-
-    function addChatMessage() {
-      const node = getSelectedNode();
-      if (!node || node.type !== "page" || els.pageType.value !== "chat") return;
-      const message = els.chatInput.value.trim();
-      if (!message) return;
-
-      if (!Array.isArray(node.chatMessages)) node.chatMessages = [];
-      if (state.editingChatIndex !== null) {
-        node.chatMessages[state.editingChatIndex] = { side: els.chatSide.value, message };
-      } else {
-        node.chatMessages.push({ side: els.chatSide.value, message });
-      }
-      els.chatInput.value = "";
-      resizeChatInput();
-      state.editingChatIndex = null;
-      els.addChatBtn.textContent = "대화 추가";
-      saveData();
-      renderChatList();
-      updatePreview();
-    }
-
-    function removeChatMessage(index) {
-      const node = getSelectedNode();
-      if (!node || !Array.isArray(node.chatMessages)) return;
-      node.chatMessages.splice(index, 1);
-      if (state.editingChatIndex === index) {
-        cancelEditChatMessage();
-      }
-      saveData();
-      renderChatList();
-      updatePreview();
-    }
-
-    function clearChatMessages() {
-      const node = getSelectedNode();
-      if (!node || !Array.isArray(node.chatMessages)) return;
-      if (!confirm("대화 로그를 전체 삭제할까요?")) return;
-      node.chatMessages = [];
-      state.editingChatIndex = null;
-      els.chatInput.value = "";
-      resizeChatInput();
-      els.addChatBtn.textContent = "대화 추가";
-      saveData();
-      renderChatList();
-      updatePreview();
-    }
-
-    function startEditChatMessage(index) {
-      const node = getSelectedNode();
-      if (!node || !Array.isArray(node.chatMessages) || !node.chatMessages[index]) return;
-      const target = node.chatMessages[index];
-      state.editingChatIndex = index;
-      els.chatSide.value = target.side;
-      els.chatInput.value = target.message;
-      resizeChatInput();
-      els.addChatBtn.textContent = "수정 저장";
-      els.chatInput.focus();
-    }
-
-    function cancelEditChatMessage() {
-      state.editingChatIndex = null;
-      els.chatInput.value = "";
-      resizeChatInput();
-      els.addChatBtn.textContent = "대화 추가";
-    }
-
-    function resizeChatInput() {
-      els.chatInput.style.height = "auto";
-      els.chatInput.style.height = `${Math.min(els.chatInput.scrollHeight, 220)}px`;
-    }
-
-    function renderChatList() {
-      const node = getSelectedNode();
-      if (!node || node.type !== "page" || els.pageType.value !== "chat") {
-        els.chatList.innerHTML = "";
-        return;
-      }
-
-      const messages = Array.isArray(node.chatMessages) ? node.chatMessages : [];
-      if (!messages.length) {
-        els.chatList.innerHTML = "<p class='subtle'>왼쪽/오른쪽으로 대화를 추가해보세요.</p>";
-        return;
-      }
-
-      els.chatList.innerHTML = messages.map((row, index) => `
-        <div class="row" style="justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding:6px 0;">
-          <div style="font-size:13px;">
-            <strong>${row.side === "right" ? "오른쪽" : "왼쪽"}</strong>: ${escapeHtml(row.message)}
-          </div>
-          <div class="row">
-            <button type="button" class="ghost" data-edit-chat="${index}" style="padding:4px 8px;">수정</button>
-            <button type="button" class="danger" data-remove-chat="${index}" style="padding:4px 8px;">삭제</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function updatePreview() {
-      const format = els.pageType.value;
-      const content = els.content.value;
-
-      if (format === "text") {
-        els.preview.innerHTML = `<pre style="white-space: pre-wrap; margin:0; line-height:1.55;">${escapeHtml(content)}</pre>`;
-        return;
-      }
-
-      if (format === "html") {
-        els.preview.innerHTML = content || "<p class='subtle'>HTML을 입력하면 여기에서 렌더링됩니다.</p>";
-        return;
-      }
-
-      const node = getSelectedNode();
-      const leftName = node?.chatSettings?.leftName?.trim() || "나";
-      const rightName = node?.chatSettings?.rightName?.trim() || "AI";
-      const rows = Array.isArray(node?.chatMessages) ? node.chatMessages : [];
-      if (!rows.length) {
-        els.preview.innerHTML = "<p class='subtle'>왼쪽/오른쪽 대화를 추가하면 말풍선으로 미리보기됩니다.</p>";
-        return;
-      }
-
-      els.preview.innerHTML = `<div class="chat-thread">${rows.map((row) => `
-        <div class="chat-row ${row.side}">
-          <div class="chat-name">${escapeHtml(row.side === "right" ? rightName : leftName)}</div>
-          <div class="chat-bubble">${escapeHtml(row.message)}</div>
-        </div>
-      `).join("")}</div>`;
-    }
-
-    function escapeHtml(value) {
-      return value
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
-    }
-
-    function bindEvents() {
-      els.addFolderBtn.addEventListener("click", addFolder);
-      els.addPageBtn.addEventListener("click", addPage);
-      els.saveBtn.addEventListener("click", saveCurrentPage);
-      els.deleteBtn.addEventListener("click", deleteSelected);
-      els.content.addEventListener("input", updatePreview);
-      els.addChatBtn.addEventListener("click", addChatMessage);
-      els.cancelEditChatBtn.addEventListener("click", cancelEditChatMessage);
-      els.clearChatBtn.addEventListener("click", clearChatMessages);
-      els.chatInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-          e.preventDefault();
-          addChatMessage();
-        }
-      });
-      els.chatInput.addEventListener("input", resizeChatInput);
-      els.chatList.addEventListener("click", (e) => {
-        const editTarget = e.target.closest("[data-edit-chat]");
-        if (editTarget) {
-          startEditChatMessage(Number(editTarget.getAttribute("data-edit-chat")));
-          return;
-        }
-        const target = e.target.closest("[data-remove-chat]");
-        if (!target) return;
-        removeChatMessage(Number(target.getAttribute("data-remove-chat")));
-      });
-      els.pageType.addEventListener("change", () => {
-        toggleChatSettings();
-        renderChatList();
-        updatePreview();
-      });
-      els.leftName.addEventListener("input", updatePreview);
-      els.rightName.addEventListener("input", updatePreview);
-      els.moveBtn.addEventListener("click", moveSelectedToFolder);
-    }
-
-    function init() {
-      initTheme();
-      bindEvents();
-      state.selectedId = null;
-      renderTree();
-      renderEditor();
-      resizeChatInput();
-    }
-
-    init();
-  </script>
+      draft.format='chat';draft.source='sillytavern';editingMessageIndex=null;editingMessage=null;markDirty();closeDialog();refreshEditor();toast(imported.chatMessages.length+'개의 대화를 불러왔어요. 저장 버튼으로 적용해 주세요.');
+    }catch(e){err.textContent=e.message}finally{save.disabled=false}
+  },'primary');
+  showDialog('실리태번 채팅 파일 불러오기',[field('채팅 파일',file),field('가져오기 방식',strategy),el('p','muted','실리태번에서 내보낸 .jsonl 채팅을 선택해 주세요. 파일은 이 브라우저에서만 처리됩니다.'),err],[cancelButton(),save])
+}
+function colorControl(key,label,t){const value=input(t[key],'color');return {key,value,element:append(el('label','color-field'),el('span','',label),value)}}
+function fileAsDataURL(file,mime){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).replace(/^data:[^;,]+;/,'data:'+mime+';'));reader.onerror=()=>reject(Error('파일 읽기에 실패했어요.'));reader.readAsDataURL(file)})}
+function themeDialog(){
+  let temp=copy(theme);
+  const colors=el('div','theme-grid'),settings=el('div','theme-settings'),presetName=input(),presetSelect=select([['','저장된 테마 선택'],...Object.keys(presets).sort().map(k=>[k,k])]);
+  const colorFields=[['themeColor','포인트'],['bg','배경'],['card','카드'],['text','본문 글자'],['border','테두리'],['bubbleLeft','캐릭터 말풍선'],['bubbleRight','유저 말풍선'],['charColor','캐릭터 이름'],['userColor','유저 이름']].map(([k,v])=>colorControl(k,v,temp));colorFields.forEach(c=>colors.append(c.element));
+  const font=select([['system-ui','시스템 기본'],['serif','명조 계열'],['sans-serif','고딕 계열'],['monospace','고정폭'],['custom','사용자 글꼴']],temp.fontFamily),fontFile=input('','file');fontFile.accept='.woff,.woff2,.ttf,.otf';fontFile.hidden=true;
+  const fontLabel=el('span','small muted',temp.fontData?'사용자 글꼴 등록됨':'등록된 사용자 글꼴 없음'),showAvatar=el('input');showAvatar.type='checkbox';showAvatar.checked=temp.showAvatars;
+  const rangeFields=[['fontSize','글자 크기',12,30,1,'px'],['lineHeight','줄 간격',1.2,3,.05,''],['messageGap','대화 간격',8,64,2,'px'],['readingWidth','본문 최대 너비',420,1800,20,'px'],['sidebarWidth','사이드바 너비',210,480,5,'px']].map(([k,label,min,max,step,unit])=>{
+    const v=input(temp[k],'range');v.min=min;v.max=max;v.step=step;const caption=el('span','field-label');const refresh=()=>caption.textContent=label+' · '+v.value+unit;v.addEventListener('input',refresh);refresh();settings.append(append(el('label','field'),caption,v));return {k,v,refresh};
+  });
+  function collect(){for(const c of colorFields)temp[c.key]=c.value.value;rangeFields.forEach(x=>temp[x.k]=Number(x.v.value));temp.fontFamily=font.value;temp.showAvatars=showAvatar.checked;return normalizeTheme(temp)}
+  function populate(t){temp=normalizeTheme(t);colorFields.forEach(c=>c.value.value=temp[c.key]);rangeFields.forEach(x=>{x.v.value=temp[x.k];x.refresh()});font.value=temp.fontFamily;showAvatar.checked=temp.showAvatars;fontLabel.textContent=temp.fontData?'사용자 글꼴 등록됨':'등록된 사용자 글꼴 없음'}
+  fontFile.addEventListener('change',async()=>{
+    try{
+      const file=fontFile.files[0];if(!file)return;const ext=file.name.split('.').pop().toLowerCase(),mime=({woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf',otf:'font/otf'})[ext];
+      if(!mime||file.size>1024*1024)throw Error('WOFF, WOFF2, TTF, OTF 형식의 1MB 이하 글꼴을 선택해 주세요.');
+      const dataURL=await fileAsDataURL(file,mime);await new FontFace('UmaiTestFont','url('+dataURL+')').load();temp.fontData=dataURL;font.value='custom';fontLabel.textContent='사용자 글꼴 등록됨';
+    }catch(e){toast(e.message)}finally{fontFile.value=''}
+  });
+  function updatePresets(){const current=presetSelect.value;presetSelect.replaceChildren(...[el('option','','저장된 테마 선택'),...Object.keys(presets).sort().map(k=>{const o=el('option','',k);o.value=k;return o})]);presetSelect.firstChild.value='';presetSelect.value=own(presets,current)?current:''}
+  function persistPresets(next){try{localStorage.setItem(THEME_PRESETS_KEY,JSON.stringify(next));presets=next;updatePresets();return true}catch(e){storageError(e);return false}}
+  presetName.placeholder='테마 이름';
+  const presetBox=append(el('div','field'),el('span','field-label','테마 프리셋'),append(el('div','row'),presetSelect,button('불러오기',()=>{if(own(presets,presetSelect.value))populate(presets[presetSelect.value])}),button('삭제',()=>{const k=presetSelect.value;if(!own(presets,k)||!confirm('프리셋을 삭제할까요?'))return;const next=copy(presets);delete next[k];persistPresets(next)},'danger')),append(el('div','row'),presetName,button('프리셋 저장',()=>{const k=presetName.value.trim();if(!k||['__proto__','constructor','prototype'].includes(k))return toast('테마 이름을 입력해 주세요.');if(own(presets,k)&&!confirm('같은 이름의 프리셋을 덮어쓸까요?'))return;const next={...presets,[k]:collect()};if(persistPresets(next)){presetName.value='';presetSelect.value=k;toast('프리셋을 저장했어요.')}})));
+  showDialog('디자인 설정',[presetBox,colors,settings,field('본문 글꼴',font),append(el('div','row wrap'),fontFile,fontLabel,button('글꼴 등록',()=>fontFile.click()),button('글꼴 삭제',()=>{temp.fontData='';if(font.value==='custom')font.value='system-ui';fontLabel.textContent='등록된 사용자 글꼴 없음'},'danger')),append(el('label','row'),showAvatar,el('span','','프로필 이미지 표시'))],[button('기본값',()=>populate(defaults),'ghost'),cancelButton(),button('적용',()=>{if(storeTheme(collect())){closeDialog();if(!draft)renderMain({keepScroll:true});toast('디자인을 저장했어요.')}},'primary')]);
+}
+function downloadJSON(value,name){const blob=new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportBackup(){const date=new Date().toISOString().slice(0,10);if(brokenData){downloadJSON(rawData||'', 'umai-log-recovery-'+date+'.json');return}downloadJSON({version:2,app:'Umai Log',exportedAt:new Date().toISOString(),data,theme,themePresets:presets,ui:{collapsedFolders:ui.collapsedFolders}},'umai-log-backup-'+date+'.json');toast('백업 파일을 만들었어요.')}
+function backupDialog(){
+  const file=input('','file');file.accept='.json,application/json';const err=el('p','danger');err.setAttribute('role','alert');
+  const restore=button('백업 복원',async()=>{
+    restore.disabled=true;err.textContent='';
+    try{
+      if(!file.files[0])throw Error('백업 JSON 파일을 선택해 주세요.');
+      const version=dialogVersion;const parsed=JSON.parse((await file.files[0].text()).replace(/^\uFEFF/,''));
+      if(version!==dialogVersion||!$('dialog').open)return;
+      const next=validateData(parsed?.data||parsed);
+      if(!confirm('현재 기록을 백업 파일의 기록으로 교체합니다. 기존 기록은 먼저 내보내기로 내려받아 주세요. 복원할까요?'))return;
+      if(!discardOkay())return;
+      if(localStorage.getItem(STORAGE_KEY)!==rawData)throw Error('다른 탭에서 기록이 변경되었어요. 새로고침 후 다시 시도해 주세요.');
+      const encoded=JSON.stringify(next);localStorage.setItem(STORAGE_KEY,encoded);rawData=encoded;data=next;brokenData=false;
+      let extrasOkay=true;
+      if(parsed?.theme)extrasOkay=storeTheme(parsed.theme)&&extrasOkay;
+      if(isRecord(parsed?.themePresets)){try{localStorage.setItem(THEME_PRESETS_KEY,JSON.stringify(parsed.themePresets));presets=parsed.themePresets}catch{extrasOkay=false}}
+      ui.collapsedFolders=isRecord(parsed?.ui?.collapsedFolders)?parsed.ui.collapsedFolders:{};
+      closeEdit();selected=data.rootId;$('search').value='';saveUI();closeDialog();renderTree();renderMain();toast(extrasOkay?'백업을 복원했어요.':'기록은 복원했지만 디자인 설정의 일부를 복원하지 못했어요.');
+    }catch(e){err.textContent='복원하지 못했어요: '+e.message}finally{restore.disabled=false}
+  },'primary');
+  showDialog('백업 및 복원',[el('p','',brokenData?'기존 데이터를 읽지 못했어요. 먼저 원본 데이터를 내려받아 주세요.':'모든 폴더, 로그, 이미지와 디자인 설정을 JSON 파일로 백업해요. 브라우저 데이터를 삭제하거나 다른 기기로 이동하기 전에 백업해 주세요.'),button(brokenData?'기존 원본 내려받기':'전체 백업 내보내기',exportBackup),field('복원할 백업 파일',file),el('p','muted','복원하면 현재 보관함이 백업의 내용으로 교체됩니다.'),err],[cancelButton(),restore]);
+}
+$('closeDialog').addEventListener('click',closeDialog);
+$('newFolder').addEventListener('click',()=>newFolderDialog());
+$('newPage').addEventListener('click',()=>newPageDialog());
+$('newImport').addEventListener('click',()=>newPageDialog(currentFolder(),true));
+$('search').addEventListener('input',renderTree);
+$('homeBtn').addEventListener('click',()=>selectNode(data.rootId));
+$('rootMenu').addEventListener('click',()=>openItemMenu(data.rootId));
+$('themeBtn').addEventListener('click',themeDialog);
+$('backupBtn').addEventListener('click',backupDialog);
+$('hideSide').addEventListener('click',toggleSidebar);
+$('showSide').addEventListener('click',toggleSidebar);
+$('mobileBackdrop').addEventListener('click',()=>{mobileOpen=false;syncSidebar()});
+$('resizeHandle').addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;const handle=e.currentTarget;handle.setPointerCapture(e.pointerId);let width=theme.sidebarWidth;
+  function resizing(ev){width=Math.max(210,Math.min(480,ev.clientX));document.documentElement.style.setProperty('--side-width',width+'px')}
+  function finish(){handle.removeEventListener('pointermove',resizing);handle.removeEventListener('pointerup',finish);handle.removeEventListener('pointercancel',finish);if(!storeTheme({...theme,sidebarWidth:width}))applyTheme(theme)}
+  handle.addEventListener('pointermove',resizing);handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',finish);
+});
+$('dialog').addEventListener('cancel',()=>{dialogVersion++});
+window.addEventListener('beforeunload',e=>{if(editDirty){e.preventDefault();e.returnValue=''}});
+window.addEventListener('storage',e=>{if(e.key===STORAGE_KEY&&e.newValue!==rawData)toast('다른 탭에서 기록이 변경됐어요. 저장 전 새로고침해 주세요.')});
+applyTheme(theme);syncSidebar();renderTree();renderMain();
+if(brokenData)toast('기존 저장 데이터를 읽지 못했어요. 백업 및 복원 메뉴를 확인해 주세요.');
+</script>
 </body>
 </html>
