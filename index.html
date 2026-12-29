@@ -10,7 +10,7 @@
   --theme-color:#aa6c88; --bg:#fffafb; --card-bg:#fff; --text:#3e3039; --line:#eadde4;
   --bubble-left-bg:#fff; --bubble-right-bg:#f4e2eb; --muted:color-mix(in srgb,var(--text) 62%,var(--bg));
   --panel:color-mix(in srgb,var(--bg) 91%,var(--theme-color)); --hover:color-mix(in srgb,var(--theme-color) 10%,var(--card-bg));
-  --danger:#b83e55; --side-width:290px; --reading-width:840px; --reading-size:16px; --reading-line:1.85; --message-gap:24px;
+  --danger:#b83e55; --side-width:290px; --reading-width:760px; --reading-size:18px; --reading-line:1.95; --message-gap:28px; --paragraph-gap:13px;
   --char-color:#8b5e77; --user-color:#9e5576; --reading-font:inherit; --radius:12px;
 }
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Inter,Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
@@ -30,7 +30,7 @@ a{color:var(--theme-color)}.hidden,[hidden]{display:none!important}.muted{color:
 .tree-item:hover,.tree-item.active{background:var(--hover)}.tree-item.active{color:var(--theme-color);font-weight:650}.tree-item:focus-within{border-color:var(--line)}.tree-item .toggle{font-size:10px;width:22px;min-width:22px;cursor:pointer;padding:5px 0}.toggle.blank{visibility:hidden}.tree-select{display:flex;align-items:center;gap:7px;flex:1;min-width:0;text-align:left;border:0;background:none;padding:7px 0;white-space:normal;font-weight:inherit}.tree-select:hover{background:none}.tree-icon{flex-shrink:0;font-size:15px}.tree-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.tree-menu{opacity:.55}.tree-item:hover .tree-menu,.tree-menu:focus-visible{opacity:1}.tree-item.drop-inside,.root-drop.drop-inside{border:1px dashed var(--theme-color);background:var(--hover)}.tree-item.drop-before{box-shadow:0 -2px var(--theme-color)}.tree-item.drop-after{box-shadow:0 2px var(--theme-color)}
 .root-drop{margin:5px 0 9px;border:1px dashed transparent;border-radius:8px;padding:6px 9px;font-size:11px;color:var(--muted)}.tree-empty{padding:12px 8px;color:var(--muted);line-height:1.6;font-size:12px}.sidebar-foot{display:grid;gap:2px;padding-top:9px;border-top:1px solid var(--line)}.sidebar-foot button{text-align:left;display:flex;gap:9px;align-items:center;font-size:13px}.resize-handle{position:absolute;right:0;top:0;bottom:0;width:7px;cursor:col-resize;touch-action:none;z-index:2}
 .main{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--bg)}.topbar{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--bg);min-height:57px}.crumbs{color:var(--muted);font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.view-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--card-bg)}.segmented{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}.segmented button{background:transparent;border:0;padding:6px 11px;font-size:12px;color:var(--muted)}.segmented button[aria-pressed=true]{background:var(--card-bg);color:var(--theme-color);box-shadow:0 1px 3px #00000012;font-weight:700}
-.workspace{flex:1;overflow:auto;min-height:0;scrollbar-gutter:stable;scrollbar-width:thin}.page-shell{max-width:calc(var(--reading-width) + 64px);padding:40px 32px 70px;margin:0 auto}.page-header{margin-bottom:28px}.page-header h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.9px;margin:0 0 8px;overflow-wrap:anywhere;line-height:1.3;font-weight:700}.page-meta{color:var(--muted);font-size:12px}.page-body{font-family:var(--reading-font);font-size:var(--reading-size);line-height:var(--reading-line);overflow-wrap:anywhere}.chat-thread>article,.novel-thread>article{content-visibility:auto;contain-intrinsic-size:auto 110px}.chat-thread{display:flex;flex-direction:column;gap:var(--message-gap)}.chat-row{display:flex;align-items:flex-start;gap:10px;max-width:91%;align-self:flex-start}.chat-row.right{flex-direction:row-reverse;align-self:flex-end}.chat-copy{display:grid;gap:6px;min-width:0}.chat-row.right .chat-copy{justify-items:end}.chat-name,.novel-name{font-size:12px;font-weight:700;line-height:1.4;color:var(--char-color)}.chat-row.right .chat-name,.novel-block.right .novel-name{color:var(--user-color)}.chat-row.right .chat-name{text-align:right}
+.workspace{flex:1;overflow:auto;min-height:0;scrollbar-gutter:stable;scrollbar-width:thin}.page-shell{max-width:calc(var(--reading-width) + 64px);padding:40px 32px 70px;margin:0 auto}.page-header{margin-bottom:28px}.page-header h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.9px;margin:0 0 8px;overflow-wrap:anywhere;line-height:1.3;font-weight:700}.page-meta{color:var(--muted);font-size:12px}.page-body{font-family:var(--reading-font);font-size:var(--reading-size);line-height:var(--reading-line);overflow-wrap:anywhere}.chat-thread{display:flex;flex-direction:column;gap:var(--message-gap)}.chat-row{display:flex;align-items:flex-start;gap:10px;max-width:91%;align-self:flex-start}.chat-row.right{flex-direction:row-reverse;align-self:flex-end}.chat-copy{display:grid;gap:6px;min-width:0}.chat-row.right .chat-copy{justify-items:end}.chat-name,.novel-name{font-size:12px;font-weight:700;line-height:1.4;color:var(--char-color)}.chat-row.right .chat-name,.novel-block.right .novel-name{color:var(--user-color)}.chat-row.right .chat-name{text-align:right}
 .avatar{width:36px;height:36px;object-fit:cover;border-radius:50%;background:color-mix(in srgb,var(--theme-color) 15%,var(--card-bg));color:var(--theme-color);display:grid;place-items:center;flex-shrink:0;font-family:inherit;font-size:13px;font-weight:650;overflow:hidden}
 .chat-bubble{border:1px solid var(--line);background:var(--bubble-left-bg);border-radius:3px 16px 16px 16px;padding:12px 15px;white-space:pre-wrap;word-break:break-word;max-width:100%;min-width:0}.chat-row.right .chat-bubble{background:var(--bubble-right-bg);border-radius:16px 3px 16px 16px}.chat-row.system{max-width:100%;align-self:center;flex-direction:column;text-align:center;font-size:12px;color:var(--muted)}.chat-row.system .avatar{display:none}.chat-row.system .chat-bubble{background:var(--panel);border-style:dashed;text-align:left;border-radius:10px}
 .novel-thread{display:grid;gap:var(--message-gap)}.novel-block{padding:0 0 var(--message-gap);border-bottom:1px solid var(--line);min-width:0}.novel-block:last-child{border:0}.novel-name{margin-bottom:8px;display:flex;align-items:center;gap:8px}.novel-name .avatar{width:26px;height:26px;font-size:10px}.novel-content,.text-preview{white-space:pre-wrap;overflow-wrap:anywhere}.message-text em{color:color-mix(in srgb,var(--text) 74%,var(--theme-color))}.message-text code{font-size:.9em;background:var(--panel);padding:1px 4px;border-radius:4px}.message-text strong{font-weight:700}.html-frame{width:100%;border:1px solid var(--line);background:var(--card-bg);min-height:480px;border-radius:12px}
@@ -39,6 +39,66 @@ a{color:var(--theme-color)}.hidden,[hidden]{display:none!important}.muted{color:
 dialog{width:min(520px,calc(100vw - 24px));max-height:88dvh;border:1px solid var(--line);border-radius:16px;padding:0;background:var(--card-bg);color:var(--text);box-shadow:0 20px 70px #0003;overflow:auto}dialog::backdrop{background:#20132166}.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:17px 20px 12px;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:17px;margin:0}.dialog-body{padding:18px 20px;display:grid;gap:14px}.dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:13px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card-bg)}.dialog-body p{margin:0;line-height:1.6;font-size:13px}.menu-list{display:grid;gap:4px}.menu-list button{text-align:left;white-space:normal}.option-card{display:flex;gap:8px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}.option-card input{accent-color:var(--theme-color);margin-top:3px}.option-card strong{display:block;margin-bottom:3px}.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.color-field{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px}.theme-settings{display:grid;gap:12px}.theme-settings .field{gap:4px}.backdrop-mobile{display:none}
 @media(max-width:760px){.app,.app.side-hidden{grid-template-columns:minmax(0,1fr)}.sidebar{position:fixed;left:0;top:0;bottom:0;width:min(86vw,var(--side-width));z-index:15;box-shadow:8px 0 25px #0002}.app:not(.mobile-open) .sidebar{display:none}.app.mobile-open .sidebar{visibility:visible;display:flex;padding:16px 12px;border-right:1px solid var(--line)}.app.mobile-open .backdrop-mobile{display:block;position:fixed;inset:0;background:#0005;z-index:14}.resize-handle{display:none}.topbar{padding:12px 14px}.view-toolbar{padding:10px 14px}.page-shell{padding:26px 18px 50px}.chat-row{max-width:97%;gap:7px}.avatar{width:29px;height:29px}.chat-bubble{padding:10px 12px}.edit-shell{padding:16px 12px 45px}.two{grid-template-columns:1fr}.composer{grid-template-columns:1fr auto}.composer textarea{grid-column:1/-1;grid-row:1}.topbar .desktop-only{display:none}.view-toolbar .status-dot{display:none}}
 @media(prefers-reduced-motion:no-preference){.tree-item,button{transition:background .12s,border-color .12s}}
+/* Reading experience */
+.reading-page{box-sizing:border-box;width:100%;max-width:calc(var(--reading-width) + 96px);margin:0 auto;padding:44px clamp(24px,4vw,48px) 88px;color:var(--reading-text,var(--text))}
+.reading-page .page-header{margin:0 0 35px;padding:0 0 23px;border-bottom:1px solid var(--line)}
+.reading-page .page-header h1{font-size:clamp(27px,3.2vw,35px);line-height:1.38;letter-spacing:-.04em;margin:0 0 10px;font-weight:730}
+.reading-page .page-meta{font-size:13px;color:var(--reading-meta,var(--muted));line-height:1.65}
+.reading-page .page-body,.reading-sample{font-family:var(--reading-font);font-size:var(--reading-size);line-height:var(--reading-line);font-weight:400;letter-spacing:.006em;color:var(--reading-text,var(--text));overflow-wrap:anywhere;word-break:keep-all}
+.reading-message{display:flex;flex-direction:column;gap:var(--paragraph-gap);min-width:0;max-width:100%;text-align:left}
+.reading-message .message-text,.reading-message .plain-paragraph{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;line-break:strict}
+.reading-message .message-text em{color:inherit;font-style:italic}
+.reading-message .message-text strong{font-weight:700;color:inherit}
+.reading-message .message-text a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.reading-message .message-text code{font-size:.9em;white-space:pre-wrap;background:color-mix(in srgb,currentColor 8%,transparent)}
+.reading-page .chat-thread{display:flex;flex-direction:column;gap:var(--message-gap)}
+.reading-page .chat-row{display:flex;align-items:flex-start;align-self:flex-start;width:fit-content;max-width:89%;min-width:0;gap:12px}
+.reading-page .chat-row.right{flex-direction:row-reverse;align-self:flex-end}
+.reading-page .chat-copy{display:flex;flex:1 1 auto;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;max-width:100%}
+.reading-page .chat-row.right .chat-copy{align-items:flex-end}
+.reading-page .chat-row .avatar{width:39px;height:39px;flex:0 0 39px;margin-top:0}
+.reading-page .chat-name,.reading-page .novel-name,.reading-sample .sample-name{font-size:14px;font-weight:700;line-height:1.55;color:var(--reading-char-label,var(--char-color));letter-spacing:0;overflow-wrap:anywhere;word-break:break-word}
+.reading-page .chat-row.right .chat-name,.reading-page .novel-block.right .novel-name{color:var(--reading-user-label,var(--user-color))}
+.reading-page .chat-bubble,.reading-sample .sample-bubble{max-width:100%;min-width:0;padding:15px 19px;border:1px solid var(--line);background:var(--bubble-left-bg);color:var(--reading-left-text,var(--text));border-radius:5px 15px 15px 15px;white-space:normal;word-break:normal;box-shadow:0 2px 6px #00000003}
+.reading-page .chat-row.right .chat-bubble{background:var(--bubble-right-bg);color:var(--reading-right-text,var(--text));border-radius:15px 5px 15px 15px}
+.reading-page .chat-row.system{align-self:center;max-width:94%;font-size:calc(var(--reading-size) * .86);color:var(--reading-meta,var(--text));align-items:center}
+.reading-page .chat-row.system .chat-copy{align-items:center}
+.reading-page .chat-row.system .chat-name{color:var(--reading-meta,var(--text));font-size:12px}
+.reading-page .chat-row.system .chat-bubble{color:var(--reading-text,var(--text));background:var(--panel);border-style:dashed;border-radius:9px;box-shadow:none;padding:11px 15px}
+.reading-page .novel-thread{display:flex;flex-direction:column;gap:0}
+.reading-page .novel-block{min-width:0;padding:0 0 calc(var(--message-gap) * .7);margin:0 0 calc(var(--message-gap) * .7);border-bottom:1px solid var(--line)}
+.reading-page .novel-block:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.reading-page .novel-name{display:flex;align-items:center;gap:9px;margin:0 0 13px}
+.reading-page .novel-name:before{content:"";display:block;width:3px;height:18px;background:currentColor;border-radius:2px;opacity:.75;flex:none}
+.reading-page .novel-name .avatar{width:29px;height:29px}
+.reading-page .novel-content{white-space:normal;word-break:normal}
+.reading-page .novel-block.system .novel-content{font-size:calc(var(--reading-size) * .86);color:var(--reading-meta,var(--text));background:var(--panel);padding:12px 15px;border-radius:7px}
+.reading-page .novel-block.system .novel-name{color:var(--reading-meta,var(--text))}
+.reading-page .text-preview{white-space:normal;line-height:var(--reading-line)}
+.reading-page .html-frame{min-height:600px}
+.reading-toolbar{gap:8px}.reading-toolbar .segmented button{padding:8px 13px;font-size:13px}
+.reading-toolbar .reading-settings-btn{display:inline-flex;gap:6px;align-items:center;font-weight:550}
+.reading-sample{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:15px;max-height:220px;overflow:auto}
+.reading-sample{display:flex;flex-direction:column;gap:var(--message-gap)}.reading-sample .sample-message{max-width:100%;min-width:0}.reading-sample .sample-message.right{align-self:flex-end}.reading-sample .sample-message.right .sample-name{text-align:right;color:var(--reading-user-label)}.reading-sample .sample-message.right .sample-bubble{background:var(--bubble-right-bg);color:var(--reading-right-text)}.reading-sample .sample-name{display:block;margin:0 0 8px}
+.reading-sample .sample-bubble{padding:12px 15px}
+.reading-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.reading-controls .field-label{display:block;font-size:13px;line-height:1.4;font-weight:650}
+.reading-controls input[type=range]{margin:4px 0}
+@media(max-width:760px){
+  .reading-page{padding:27px 17px 60px;max-width:100%}
+  .reading-page .page-header{margin-bottom:26px;padding-bottom:18px}
+  .reading-page .page-header h1{font-size:27px}
+  .reading-page .chat-row{max-width:100%;gap:8px}
+  .reading-page .chat-row .avatar{width:32px;height:32px;flex-basis:32px}
+  .reading-page .chat-bubble{padding:13px 14px}
+  .reading-page .chat-name,.reading-page .novel-name{font-size:13px}
+  .reading-page .novel-name{margin-bottom:12px}
+  .reading-toolbar .segmented button{padding:7px 11px;font-size:12px}
+  .reading-toolbar .reading-settings-btn{font-size:12px;padding:7px 10px}
+  .reading-toolbar .import-reading-btn{display:none}
+  .reading-toolbar .reading-settings-btn,.reading-toolbar .primary{min-height:35px}
+}
+@media(max-width:380px){.reading-page{padding:24px 12px 48px}.reading-page .chat-row{gap:6px}.reading-page .chat-row .avatar{width:27px;height:27px;flex-basis:27px}.reading-page .chat-bubble{padding:11px 12px}.reading-controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -92,13 +152,17 @@ function validateData(value){
 let rawData, brokenData=false;
 let data;
 try{rawData=localStorage.getItem(STORAGE_KEY);data=rawData?validateData(JSON.parse(rawData)):emptyData()}catch(e){data=emptyData();brokenData=true;console.error(e)}
-const defaults={themeColor:'#aa6c88',bg:'#fffafb',card:'#ffffff',text:'#3e3039',border:'#eadde4',bubbleLeft:'#ffffff',bubbleRight:'#f4e2eb',charColor:'#8b5e77',userColor:'#9e5576',fontSize:16,lineHeight:1.85,messageGap:24,readingWidth:840,sidebarWidth:290,fontFamily:'system-ui',fontData:'',showAvatars:true};
+const defaults={themeColor:'#aa6c88',bg:'#fffafb',card:'#ffffff',text:'#3e3039',border:'#eadde4',bubbleLeft:'#ffffff',bubbleRight:'#f4e2eb',charColor:'#8b5e77',userColor:'#9e5576',fontSize:18,lineHeight:1.95,messageGap:28,readingWidth:760,paragraphGap:13,sidebarWidth:290,fontFamily:'system-ui',fontData:'',showAvatars:true};
 function normalizeTheme(t){
   const out={...defaults};if(typeof t==='string')t={themeColor:t};if(!isRecord(t))return out;
   for(const key of ['themeColor','bg','card','text','border','bubbleLeft','bubbleRight','charColor','userColor'])if(typeof t[key]==='string'&&/^#[0-9a-f]{6}$/i.test(t[key]))out[key]=t[key];
-  for(const [key,min,max] of [['fontSize',12,30],['lineHeight',1.2,3],['messageGap',8,64],['readingWidth',420,1800],['sidebarWidth',210,480]])if(Number.isFinite(Number(t[key]))&&t[key]!==undefined)out[key]=Math.min(max,Math.max(min,Number(t[key])));
+  for(const [key,min,max] of [['fontSize',12,30],['lineHeight',1.2,3],['messageGap',8,64],['readingWidth',420,1800],['paragraphGap',4,32],['sidebarWidth',210,480]])if(Number.isFinite(Number(t[key]))&&t[key]!==undefined)out[key]=Math.min(max,Math.max(min,Number(t[key])));
   if(['system-ui','serif','sans-serif','monospace','custom'].includes(t.fontFamily))out.fontFamily=t.fontFamily;
   if(typeof t.fontData==='string'&&/^data:(?:font\/[\w.+-]+|application\/(?:octet-stream|font-woff|x-font-ttf|x-font-opentype));base64,[A-Za-z0-9+/=]+$/i.test(t.fontData)&&t.fontData.length<1500000)out.fontData=t.fontData;
+  // Upgrade only the previous untouched reading defaults, not custom preferences.
+  if(t.paragraphGap===undefined&&Number(t.fontSize)===16&&Number(t.lineHeight)===1.85&&Number(t.messageGap)===24&&Number(t.readingWidth)===840){
+    for(const k of ['fontSize','lineHeight','messageGap','readingWidth'])out[k]=defaults[k];
+  }
   if(!out.fontData&&out.fontFamily==='custom')out.fontFamily='system-ui';
   if(typeof t.showAvatars==='boolean')out.showAvatars=t.showAvatars;
   return out;
@@ -135,12 +199,38 @@ function closeEdit(){draft=null;editDirty=false;editingMessageIndex=null;editing
 function selectNode(id){if(!node(id)||!discardOkay())return;closeEdit();selected=id;expandAncestors(id);saveUI();renderTree();renderMain();mobileOpen=false;syncSidebar()}
 function syncSidebar(){$('app').classList.toggle('side-hidden',sideHidden);$('app').classList.toggle('mobile-open',mobileOpen)}
 function toggleSidebar(){if(matchMedia('(max-width:760px)').matches)mobileOpen=!mobileOpen;else{sideHidden=!sideHidden;saveUI()}syncSidebar()}
+function relativeLuminance(hex){
+  const channels=hex.match(/[0-9a-f]{2}/gi).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+  return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;
+}
+function contrastRatio(fg,bg){const a=relativeLuminance(fg),b=relativeLuminance(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}
+function readableColor(preferred,background,min=4.5){
+  if(contrastRatio(preferred,background)>=min)return preferred;
+  return contrastRatio('#ffffff',background)>contrastRatio('#000000',background)?'#ffffff':'#000000';
+}
+const readingFamilies={
+  'system-ui':'Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif',
+  'sans-serif':'Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif',
+  'serif':'"Noto Serif KR", "Nanum Myeongjo", Batang, Georgia, serif',
+  'monospace':'"D2Coding", "Cascadia Mono", Consolas, monospace',
+  'custom':'UmaiCustom, Pretendard, "Malgun Gothic", system-ui, sans-serif'
+};
+function applyReadingStyles(style,t){
+  for(const [k,css] of [['fontSize','--reading-size'],['messageGap','--message-gap'],['readingWidth','--reading-width'],['paragraphGap','--paragraph-gap']])style.setProperty(css,t[k]+'px');
+  style.setProperty('--reading-line',t.lineHeight);
+  style.setProperty('--reading-font',readingFamilies[t.fontFamily]||readingFamilies['system-ui']);
+  style.setProperty('--reading-text',readableColor(t.text,t.bg));
+  style.setProperty('--reading-left-text',readableColor(t.text,t.bubbleLeft));
+  style.setProperty('--reading-right-text',readableColor(t.text,t.bubbleRight));
+  style.setProperty('--reading-char-label',readableColor(t.charColor,t.bg));
+  style.setProperty('--reading-user-label',readableColor(t.userColor,t.bg));
+  style.setProperty('--reading-meta',readableColor(t.charColor,t.bg));
+}
 function applyTheme(t){
   const rootStyle=document.documentElement.style;const map={themeColor:'--theme-color',bg:'--bg',card:'--card-bg',text:'--text',border:'--line',bubbleLeft:'--bubble-left-bg',bubbleRight:'--bubble-right-bg',charColor:'--char-color',userColor:'--user-color'};
   for(const [k,css] of Object.entries(map))rootStyle.setProperty(css,t[k]);
-  for(const [k,css] of [['fontSize','--reading-size'],['messageGap','--message-gap'],['readingWidth','--reading-width'],['sidebarWidth','--side-width']])rootStyle.setProperty(css,t[k]+'px');
-  rootStyle.setProperty('--reading-line',t.lineHeight);
-  rootStyle.setProperty('--reading-font',t.fontFamily==='custom'?'UmaiCustom, system-ui':t.fontFamily);
+  rootStyle.setProperty('--side-width',t.sidebarWidth+'px');
+  applyReadingStyles(rootStyle,t);
   if(activeFont){document.fonts.delete(activeFont);activeFont=null}
   const version=++fontVersion;
   if(t.fontFamily==='custom'&&t.fontData){try{new FontFace('UmaiCustom','url('+t.fontData+')').load().then(font=>{if(version===fontVersion){activeFont=font;document.fonts.add(font)}}).catch(()=>toast('사용자 글꼴을 불러오지 못했어요.'))}catch(e){console.warn(e)}}
@@ -202,6 +292,7 @@ function openItemMenu(id){
   function action(label,fn,cls=''){list.append(button(label,fn,cls))}
   if(isFolder){action('＋ 하위 폴더 만들기',()=>newFolderDialog(id));action('＋ 이 폴더에 로그 만들기',()=>newPageDialog(id,false));action('↥ 이 폴더로 파일 불러오기',()=>newPageDialog(id,true))}
   if(!isRoot){
+    if(!isFolder)action('↥ 이 로그에 파일 불러오기',()=>{closeDialog();if(selected!==id){selectNode(id);if(selected!==id)return}startEdit();importDialog()});
     action('이름 / 아이콘 바꾸기',()=>renameDialog(id));action('다른 폴더로 이동',()=>moveDialog(id));
     const p=parentId(id),siblings=node(p).children,idx=siblings.indexOf(id);
     const up=button('↑ 위로 이동',()=>{if(moveNode(id,p,idx-1))closeDialog()});up.disabled=idx<=0;list.append(up);
@@ -305,8 +396,8 @@ function substitute(text,n,row){const s={...chatSettings(n),...(isRecord(row?.ma
 function labelFor(row,n){const s=chatSettings(n);return substitute((typeof row.name==='string'&&row.name)|| (row.role==='system'?'시스템':row.side==='right'?s.rightName||'나':s.leftName||'캐릭터'),n)}
 // Safe lightweight Markdown: only text, links with http(s), emphasis, code and strikethrough.
 // All original text stays in the data; no raw HTML or scripts are executed in chat mode.
-function formatMarkdown(text){
-  const container=el('div','message-text');const pattern=/(\x60[^\x60\n]+\x60|\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|\*[^*\n]+\*|_[^_\n]+_|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g;
+function formatMarkdown(text,multiline=false){
+  const container=el('div','message-text');const pattern=multiline?/(\x60[^\x60\n]+\x60|\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|\*[^*]+\*|_[^_]+_|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g:/(\x60[^\x60\n]+\x60|\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|\*[^*\n]+\*|_[^_\n]+_|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g;
   let last=0;
   for(const match of text.matchAll(pattern)){
     container.append(document.createTextNode(text.slice(last,match.index)));
@@ -320,6 +411,13 @@ function formatMarkdown(text){
   }
   container.append(document.createTextNode(text.slice(last)));return container;
 }
+function renderReadingText(text,markdown=true){
+  const container=el('div','reading-message');
+  const normalized=String(text).replace(/\r\n?/g,'\n');
+  const paragraphs=normalized.split(/\n(?:[ \t]*\n)+/).filter(p=>p.trim().length);
+  for(const p of paragraphs.length?paragraphs:[''])container.append(markdown?formatMarkdown(p,true):el('div','plain-paragraph',p));
+  return container;
+}
 function safeAvatar(value){return typeof value==='string'&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(value)&&value.length<350000}
 function avatar(name,src){if(safeAvatar(src)){const im=el('img','avatar');im.src=src;im.alt=name+' 프로필';return im}const a=el('div','avatar',Array.from(String(name||'?'))[0]);a.setAttribute('aria-hidden','true');return a}
 function rowSide(row){return row.role==='system'?'system':row.side==='right'?'right':'left'}
@@ -327,7 +425,7 @@ function renderChat(n,mode){
   const rows=Array.isArray(n.chatMessages)?n.chatMessages:[],s=chatSettings(n),thread=el('div',mode==='novel'?'novel-thread':'chat-thread');
   for(const row of rows){
     const side=rowSide(row),name=labelFor(row,n),av=theme.showAvatars&&side!=='system'?avatar(name,side==='right'?s.rightAvatar:s.leftAvatar):null;
-    const content=formatMarkdown(substitute(row.message,n,row));
+    const content=renderReadingText(substitute(row.message,n,row));
     if(mode==='novel'){
       const block=el('article','novel-block '+side),title=append(el('div','novel-name'),av,el('span','',name));content.classList.add('novel-content');append(block,title,content);thread.append(block);
     }else{
@@ -338,13 +436,13 @@ function renderChat(n,mode){
   return thread;
 }
 function renderPage(n){
-  const shell=el('div','page-shell'),header=el('header','page-header'),title=el('h1','',n.name),frmt=n.format||'chat';
+  const shell=el('div','page-shell reading-page'),header=el('header','page-header'),title=el('h1','',n.name),frmt=n.format||'chat';
   const detail=frmt==='chat'?(n.chatMessages||[]).length+'개의 대화'+(n.source==='sillytavern'?' · 실리태번 로그':''):frmt==='text'?'일반 텍스트':'HTML';
   append(header,title,el('div','page-meta',detail));const body=el('div','page-body');
   if(frmt==='chat')body.append(renderChat(n,n.display==='novel'?'novel':'bubble'));
   else if(frmt==='html'){
     const frame=el('iframe','html-frame');frame.title='HTML 미리보기';frame.setAttribute('sandbox','');frame.srcdoc='<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; img-src data: https:; font-src data:; media-src data: https:"><style>body{margin:16px;overflow-wrap:anywhere;font-family:system-ui}img{max-width:100%}</style>'+String(n.content||'');body.append(frame);
-  }else body.append(el('div','text-preview',String(n.content||'내용이 없어요.')));
+  }else {const content=renderReadingText(String(n.content||'내용이 없어요.'),false);content.classList.add('text-preview');body.append(content)}
   return append(shell,header,body);
 }
 function renderFolder(n){
@@ -361,7 +459,7 @@ function status(){const t=$('topStatus');t.textContent=brokenData?'저장 데이
 function updateCrumbs(){const n=node();$('crumbs').textContent=n?pathName(n.id):'내 보관함';status()}
 function renderMain(opts={}){
   const n=node()||root(),workspace=$('workspace'),toolbar=$('toolbar'),oldScroll=workspace.scrollTop;
-  updateCrumbs();toolbar.replaceChildren();workspace.replaceChildren();toolbar.hidden=false;
+  updateCrumbs();toolbar.replaceChildren();workspace.replaceChildren();toolbar.hidden=false;toolbar.classList.toggle('reading-toolbar',n.type==='page'&&!draft);
   if(n.type==='folder'){
     append(toolbar,button('＋ 폴더',()=>newFolderDialog(n.id)),button('＋ 로그',()=>newPageDialog(n.id,false)),button('↥ 불러오기',()=>newPageDialog(n.id,true),'primary'),el('div','spacer'),button('···',()=>openItemMenu(n.id),'icon-btn','폴더 관리'));
     workspace.append(renderFolder(n));
@@ -374,7 +472,7 @@ function renderMain(opts={}){
         const b=button(label,()=>{if(change(d=>d.nodes[n.id].display=mode))renderMain({keepScroll:true})});b.setAttribute('aria-pressed',String((n.display==='novel'?'novel':'bubble')===mode));seg.append(b)
       }toolbar.append(seg)
     }
-    append(toolbar,el('div','spacer'),button('편집',startEdit,'primary'),button('↥ 파일 불러오기',()=>{startEdit();importDialog()}),button('⛶',toggleFullscreen,'icon-btn','전체 화면'),button('···',()=>openItemMenu(n.id),'icon-btn','로그 관리'));
+    append(toolbar,button('Aa 읽기 설정',readingDialog,'reading-settings-btn','읽기 설정'),el('div','spacer'),button('편집',startEdit,'primary'),button('↥ 파일 불러오기',()=>{startEdit();importDialog()},'import-reading-btn'),button('⛶',toggleFullscreen,'icon-btn','전체 화면'),button('···',()=>openItemMenu(n.id),'icon-btn','로그 관리'));
     workspace.append(renderPage(n));
   }
   workspace.scrollTop=opts.keepScroll?oldScroll:0;
@@ -476,13 +574,27 @@ function importDialog(){
 }
 function colorControl(key,label,t){const value=input(t[key],'color');return {key,value,element:append(el('label','color-field'),el('span','',label),value)}}
 function fileAsDataURL(file,mime){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).replace(/^data:[^;,]+;/,'data:'+mime+';'));reader.onerror=()=>reject(Error('파일 읽기에 실패했어요.'));reader.readAsDataURL(file)})}
+function readingDialog(){
+  const settings=el('div','reading-controls'),temp=copy(theme),preview=el('div','reading-sample');
+  append(preview,append(el('div','sample-message'),el('div','sample-name','캐릭터'),append(el('div','sample-bubble'),renderReadingText('*창문 너머로 선선한 바람이 불어왔다.*\n\n“오늘은 천천히 걸어 볼까?”'))),append(el('div','sample-message right'),el('div','sample-name','유저'),append(el('div','sample-bubble'),renderReadingText('응, 좋아. 같이 가자.'))));
+  const descriptors=[['fontSize','글자 크기',12,30,1,'px'],['lineHeight','줄 간격',1.2,3,.05,''],['paragraphGap','문단 간격',4,32,1,'px'],['messageGap','대화 간격',8,64,2,'px'],['readingWidth','본문 너비',420,1800,20,'px']];
+  const controls=descriptors.map(([key,label,min,max,step,unit])=>{
+    const v=input(temp[key],'range');v.min=min;v.max=max;v.step=step;const cap=el('span','field-label');
+    function refresh(){cap.textContent=label+' · '+Number(v.value)+unit;temp[key]=Number(v.value);applyReadingStyles(preview.style,temp)}
+    v.addEventListener('input',refresh);refresh();settings.append(append(el('label','field'),cap,v));return {key,v,refresh};
+  });
+  const font=select([['system-ui','기본 고딕'],['serif','명조'],['sans-serif','고딕'],['monospace','고정폭'],...(theme.fontData?[['custom','사용자 글꼴']]:[])],theme.fontFamily);
+  font.addEventListener('change',()=>{temp.fontFamily=font.value;applyReadingStyles(preview.style,temp)});
+  applyReadingStyles(preview.style,temp);
+  showDialog('읽기 설정',[settings,field('본문 글꼴',font),el('div','field-label','미리보기'),preview],[button('추천 설정',()=>{for(const c of controls){c.v.value=defaults[c.key];c.refresh()}},'ghost'),cancelButton(),button('적용',()=>{if(storeTheme(temp)){closeDialog();renderMain({keepScroll:true});toast('읽기 설정을 저장했어요.')}},'primary')]);
+}
 function themeDialog(){
   let temp=copy(theme);
   const colors=el('div','theme-grid'),settings=el('div','theme-settings'),presetName=input(),presetSelect=select([['','저장된 테마 선택'],...Object.keys(presets).sort().map(k=>[k,k])]);
   const colorFields=[['themeColor','포인트'],['bg','배경'],['card','카드'],['text','본문 글자'],['border','테두리'],['bubbleLeft','캐릭터 말풍선'],['bubbleRight','유저 말풍선'],['charColor','캐릭터 이름'],['userColor','유저 이름']].map(([k,v])=>colorControl(k,v,temp));colorFields.forEach(c=>colors.append(c.element));
   const font=select([['system-ui','시스템 기본'],['serif','명조 계열'],['sans-serif','고딕 계열'],['monospace','고정폭'],['custom','사용자 글꼴']],temp.fontFamily),fontFile=input('','file');fontFile.accept='.woff,.woff2,.ttf,.otf';fontFile.hidden=true;
   const fontLabel=el('span','small muted',temp.fontData?'사용자 글꼴 등록됨':'등록된 사용자 글꼴 없음'),showAvatar=el('input');showAvatar.type='checkbox';showAvatar.checked=temp.showAvatars;
-  const rangeFields=[['fontSize','글자 크기',12,30,1,'px'],['lineHeight','줄 간격',1.2,3,.05,''],['messageGap','대화 간격',8,64,2,'px'],['readingWidth','본문 최대 너비',420,1800,20,'px'],['sidebarWidth','사이드바 너비',210,480,5,'px']].map(([k,label,min,max,step,unit])=>{
+  const rangeFields=[['fontSize','글자 크기',12,30,1,'px'],['lineHeight','줄 간격',1.2,3,.05,''],['messageGap','대화 간격',8,64,2,'px'],['paragraphGap','문단 간격',4,32,1,'px'],['readingWidth','본문 최대 너비',420,1800,20,'px'],['sidebarWidth','사이드바 너비',210,480,5,'px']].map(([k,label,min,max,step,unit])=>{
     const v=input(temp[k],'range');v.min=min;v.max=max;v.step=step;const caption=el('span','field-label');const refresh=()=>caption.textContent=label+' · '+v.value+unit;v.addEventListener('input',refresh);refresh();settings.append(append(el('label','field'),caption,v));return {k,v,refresh};
   });
   function collect(){for(const c of colorFields)temp[c.key]=c.value.value;rangeFields.forEach(x=>temp[x.k]=Number(x.v.value));temp.fontFamily=font.value;temp.showAvatars=showAvatar.checked;return normalizeTheme(temp)}
