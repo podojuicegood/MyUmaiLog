@@ -10,7 +10,7 @@
   --theme-color:#596c50; --bg:#faf9f6; --card-bg:#fff; --text:#30362e; --line:#e4e4dd;
   --bubble-left-bg:#fff; --bubble-right-bg:#edf0e8; --muted:color-mix(in srgb,var(--text) 62%,var(--bg));
   --panel:color-mix(in srgb,var(--bg) 91%,var(--theme-color)); --hover:color-mix(in srgb,var(--theme-color) 10%,var(--card-bg));
-  --danger:#b83e55; --side-width:290px; --reading-width:1120px; --reading-size:18px; --reading-line:1.95; --message-gap:28px; --paragraph-gap:13px;
+  --danger:#b83e55; --side-width:290px; --reading-width:100%; --reading-size:18px; --reading-line:1.95; --message-gap:28px; --paragraph-gap:13px;
   --char-color:#4f6050; --user-color:#566a4d; --reading-font:inherit; --radius:12px;
 }
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Inter,Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
@@ -441,6 +441,30 @@ dialog{border-radius:10px;border-color:var(--shell-border);box-shadow:0 12px 50p
   .app-crumbs h1.current-crumb{font-size:12px}
   .reading-workspace .reading-inner{--reader-gutter:17px;padding:24px var(--reader-gutter) 46px;width:100%}
 }
+
+/* Visible shared header and a wide, opaque writing surface. */
+.site-cover{height:clamp(90px,var(--cover-height,220px),min(35dvh,500px))}
+.site-header-preview .site-cover{height:clamp(65px,calc(var(--cover-height,220px) * .45),180px)}
+.workspace.reading-workspace{padding:18px clamp(14px,1.7vw,28px) 24px;scrollbar-gutter:stable}
+.reading-workspace .reading-page{min-height:100%;width:100%;max-width:none;overflow:visible}
+.reading-workspace .reading-inner{--reader-gutter:clamp(18px,2vw,36px);width:min(100%,calc(var(--reading-width) + 2 * var(--reader-gutter)));min-height:100%;flex:1;background:var(--card-bg);border:1px solid var(--shell-border);border-radius:6px;padding:28px var(--reader-gutter) 65px}
+.reading-page .chat-row{max-width:96%}
+.reading-page .chat-row.has-media{max-width:98%}
+.reading-page .chat-row.system{max-width:96%}
+.reading-page .chat-bubble{max-width:100%;overflow:hidden}
+.sticker-art{aspect-ratio:16/10}
+.sticker-picker .sticker-preview .sticker-art{max-height:210px}
+.log-media{display:grid;gap:12px;min-width:0;max-width:100%}
+.log-media-item{margin:0;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:flex-start}
+.log-image{display:block;max-width:100%;width:auto;height:auto;object-fit:contain;border-radius:4px}
+.missing-media{border:1px dashed var(--line);padding:10px 13px;font-size:12px;line-height:1.5;color:var(--muted);border-radius:6px;overflow-wrap:anywhere}
+.edit-message .log-image{max-height:340px}
+@media(max-width:760px){
+  .site-banner .site-cover{height:clamp(65px,calc(var(--cover-height,220px) * .55),min(25dvh,180px))}
+  .workspace.reading-workspace{padding:9px 7px 14px;scrollbar-gutter:auto}
+  .reading-workspace .reading-inner{--reader-gutter:14px;padding:20px var(--reader-gutter) 40px;width:100%}
+  .reading-page .chat-row,.reading-page .chat-row.has-media{max-width:100%}
+}
 </style>
 </head>
 <body>
@@ -463,7 +487,7 @@ dialog{border-radius:10px;border-color:var(--shell-border);box-shadow:0 12px 50p
       <div class="sidebar-actions"><button id="newFolder">＋ 폴더</button><button id="newPage">＋ 로그 작성</button></div>
       <div class="section-heading"><button class="ghost" id="homeBtn" style="padding:3px 4px;color:inherit;font-weight:650">내 보관함</button><button class="icon-btn" id="rootMenu" title="최상위 폴더 메뉴" aria-label="최상위 폴더 메뉴">···</button></div>
       <nav class="tree" id="tree" aria-label="폴더 및 로그 목록"></nav>
-      <div class="sidebar-foot"><button class="ghost" id="themeBtn">⚙ 디자인 설정</button><button class="ghost" id="backupBtn">⇅ 백업 및 복원</button></div>
+      <div class="sidebar-foot"><button class="ghost" id="themeBtn">⚙ 테마 설정</button><button class="ghost" id="backupBtn">⇅ 백업 및 복원</button></div>
       <div class="resize-handle" id="resizeHandle" role="separator" aria-label="사이드바 너비" aria-orientation="vertical"></div>
     </aside>
     <main class="main"><div class="workspace" id="workspace" tabindex="-1"></div></main>
@@ -503,7 +527,7 @@ let rawData, brokenData=false;
 let data;
 try{rawData=localStorage.getItem(STORAGE_KEY);data=rawData?validateData(JSON.parse(rawData)):emptyData()}catch(e){data=emptyData();brokenData=true;console.error(e)}
 const backdropDefaults={preset:'paper',color:'#eeeae1',photo:'',fit:'cover',wash:22,sheetOpacity:100};
-const coverDefaults={mode:'none',color:'#c9d6cb',photo:'',height:190,position:'center'};
+const coverDefaults={mode:'none',color:'#c9d6cb',photo:'',height:220,position:'center'};
 function validMoodImage(value){return typeof value==='string'&&value.length<=450000&&/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/i.test(value)}
 function normalizeBackdrop(b){
   const out={...backdropDefaults};if(!isRecord(b))return out;
@@ -520,30 +544,37 @@ function normalizeCover(c){
   if(['none','color','photo'].includes(c.mode))out.mode=c.mode;
   if(typeof c.color==='string'&&/^#[0-9a-f]{6}$/i.test(c.color))out.color=c.color;
   if(validMoodImage(c.photo))out.photo=c.photo;
-  if(typeof c.height==='number'&&Number.isFinite(c.height))out.height=Math.max(110,Math.min(340,c.height));
+  if(typeof c.height==='number'&&Number.isFinite(c.height))out.height=Math.max(110,Math.min(500,c.height));
   if(['top','center','bottom'].includes(c.position))out.position=c.position;
   if(out.mode==='photo'&&!out.photo)out.mode='none';
   return out;
 }
 const stockPalette={themeColor:'#596c50',bg:'#faf9f6',card:'#ffffff',text:'#30362e',border:'#e4e4dd',bubbleLeft:'#ffffff',bubbleRight:'#edf0e8',charColor:'#4f6050',userColor:'#566a4d'};
 const formerPalette={themeColor:'#aa6c88',bg:'#fffafb',card:'#ffffff',text:'#3e3039',border:'#eadde4',bubbleLeft:'#ffffff',bubbleRight:'#f4e2eb',charColor:'#8b5e77',userColor:'#9e5576'};
-const defaults={...stockPalette,fontSize:18,lineHeight:1.95,messageGap:28,readingWidth:1120,layoutVersion:2,paragraphGap:13,sidebarWidth:290,fontFamily:'system-ui',fontData:'',showAvatars:true,backdrop:{...backdropDefaults},siteHeader:{...coverDefaults}};
+const defaults={...stockPalette,fontSize:18,lineHeight:1.95,messageGap:28,readingWidth:2400,fullReadingWidth:true,layoutVersion:3,paragraphGap:13,sidebarWidth:290,fontFamily:'system-ui',fontData:'',showAvatars:true,backdrop:{...backdropDefaults},siteHeader:{...coverDefaults,mode:'color'}};
 function normalizeTheme(t){
   const out={...defaults};if(typeof t==='string')t={themeColor:t};if(!isRecord(t))return out;
   for(const key of ['themeColor','bg','card','text','border','bubbleLeft','bubbleRight','charColor','userColor'])if(typeof t[key]==='string'&&/^#[0-9a-f]{6}$/i.test(t[key]))out[key]=t[key];
-  for(const [key,min,max] of [['fontSize',12,30],['lineHeight',1.2,3],['messageGap',8,64],['readingWidth',420,1800],['paragraphGap',4,32],['sidebarWidth',210,480]])if(Number.isFinite(Number(t[key]))&&t[key]!==undefined)out[key]=Math.min(max,Math.max(min,Number(t[key])));
+  for(const [key,min,max] of [['fontSize',12,30],['lineHeight',1.2,3],['messageGap',8,64],['readingWidth',420,3000],['paragraphGap',4,32],['sidebarWidth',210,480]])if(Number.isFinite(Number(t[key]))&&t[key]!==undefined)out[key]=Math.min(max,Math.max(min,Number(t[key])));
   if(['system-ui','serif','sans-serif','monospace','custom'].includes(t.fontFamily))out.fontFamily=t.fontFamily;
   if(typeof t.fontData==='string'&&/^data:(?:font\/[\w.+-]+|application\/(?:octet-stream|font-woff|x-font-ttf|x-font-opentype));base64,[A-Za-z0-9+/=]+$/i.test(t.fontData)&&t.fontData.length<1500000)out.fontData=t.fontData;
   // Upgrade only the previous untouched reading defaults, not custom preferences.
   if(t.paragraphGap===undefined&&Number(t.fontSize)===16&&Number(t.lineHeight)===1.85&&Number(t.messageGap)===24&&Number(t.readingWidth)===840){
     for(const k of ['fontSize','lineHeight','messageGap','readingWidth'])out[k]=defaults[k];
   }
-  if(t.layoutVersion!==2&&Number(t.readingWidth)===760)out.readingWidth=defaults.readingWidth;
+  if(t.layoutVersion!==3){
+    const oldWidth=Number(t.readingWidth);
+    const stockWidth=!Number.isFinite(oldWidth)||oldWidth===760||oldWidth===1120||(t.paragraphGap===undefined&&oldWidth===840&&Number(t.fontSize)===16&&Number(t.lineHeight)===1.85);
+    if(stockWidth)out.readingWidth=defaults.readingWidth;
+    out.fullReadingWidth=stockWidth;
+  }
+  if(typeof t.fullReadingWidth==='boolean')out.fullReadingWidth=t.fullReadingWidth;
   if(!out.fontData&&out.fontFamily==='custom')out.fontFamily='system-ui';
   if(typeof t.showAvatars==='boolean')out.showAvatars=t.showAvatars;
   // Preserve legacy background choices in backups, but render every view with the shared site color.
   out.backdrop=normalizeBackdrop(t.backdrop);
-  out.siteHeader=normalizeCover(t.siteHeader);
+  out.siteHeader=normalizeCover(t.siteHeader??defaults.siteHeader);
+  if(t.layoutVersion!==3&&out.siteHeader.mode==='none'&&!out.siteHeader.photo)out.siteHeader={...defaults.siteHeader};
   return out;
 }
 let initialTheme=readJSON(THEME_KEY,null);
@@ -605,7 +636,8 @@ const readingFamilies={
   'custom':'UmaiCustom, Pretendard, "Malgun Gothic", system-ui, sans-serif'
 };
 function applyReadingStyles(style,t){
-  for(const [k,css] of [['fontSize','--reading-size'],['messageGap','--message-gap'],['readingWidth','--reading-width'],['paragraphGap','--paragraph-gap']])style.setProperty(css,t[k]+'px');
+  for(const [k,css] of [['fontSize','--reading-size'],['messageGap','--message-gap'],['paragraphGap','--paragraph-gap']])style.setProperty(css,t[k]+'px');
+  style.setProperty('--reading-width',t.fullReadingWidth?'100%':t.readingWidth+'px');
   style.setProperty('--reading-line',t.lineHeight);
   style.setProperty('--reading-font',readingFamilies[t.fontFamily]||readingFamilies['system-ui']);
   style.setProperty('--reading-text',readableColor(t.text,t.card));
@@ -723,6 +755,84 @@ function deleteDialog(id){
   showDialog(isFolder?'폴더 삭제':'로그 삭제',body,[cancelButton(),button('삭제',save,'danger')])
 }
 function cleanName(value){return typeof value==='string'?value.trim():''}
+const IMAGE_EXT=/\.(?:jpe?g|png|webp|gif|avif|bmp)(?:[?#].*)?$/i;
+const IMAGE_DATA=/^data:image\/(?:png|jpe?g|webp|gif|avif);base64,[A-Za-z0-9+/=]+$/i;
+function imageFileName(value){
+  if(typeof value!=='string')return '';
+  let path=value.split(/[?#]/)[0];try{path=decodeURIComponent(path)}catch{}
+  return path.replace(/\\/g,'/').split('/').pop()||'';
+}
+function safeImageURL(value){
+  if(typeof value!=='string')return '';
+  if(value.length<=450000&&IMAGE_DATA.test(value))return value;
+  if(value.length>4096||!/^https:\/\//i.test(value))return '';
+  try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}
+}
+function mediaEntry(ref,title=''){
+  if(typeof ref!=='string')return null;ref=ref.trim();if(!ref)return null;
+  const name=typeof title==='string'?title.trim().slice(0,200):'';
+  if(IMAGE_DATA.test(ref)&&ref.length<=26*1024*1024)return {src:ref,title:name||'첨부 이미지'};
+  if(ref.length>4096||/^(?:javascript|vbscript|data|blob):/i.test(ref))return null;
+  const out={ref,title:name||imageFileName(ref).slice(0,200)||'첨부 이미지'},url=safeImageURL(ref);
+  if(url)out.src=url;
+  return out;
+}
+function extractMessageImages(text){
+  const media=[];let result=String(text||'');
+  result=result.replace(/!\[([^\]\n]*)\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+["'][^"']*["'])?\s*\)/g,(whole,alt,angled,plain)=>{const m=mediaEntry(angled||plain,alt);if(!m)return whole;media.push(m);return ''});
+  result=result.replace(/<img\b[^>]*>/gi,whole=>{
+    const attrs={};for(const m of whole.matchAll(/\s+([a-z][\w:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)){const key=m[1].toLowerCase();if(key==='src'||key==='alt')attrs[key]=m[2]??m[3]??m[4]}
+    const attr=name=>attrs[name]||'';
+    const m=mediaEntry(attr('src'),attr('alt'));if(!m)return whole;media.push(m);return '';
+  });
+  return {text:media.length?result.trim():result,media};
+}
+function uniqueMedia(items){
+  const seen=new Set(),out=[];for(const item of items){if(!item)continue;const key=item.ref||item.src;if(!key||seen.has(key))continue;seen.add(key);out.push(item)}return out;
+}
+function importedMedia(r,inline){
+  const refs=[...inline],extra=isRecord(r.extra)?r.extra:{};
+  for(const source of [extra.media,r.media])if(Array.isArray(source))for(const a of source){
+    if(typeof a==='string'){if(IMAGE_EXT.test(a)||IMAGE_DATA.test(a))refs.push(mediaEntry(a));continue}
+    if(!isRecord(a))continue;const ref=a.url||a.src||a.path||a.image;
+    if(a.type==='image'||String(a.type||'').startsWith('image/')||(!a.type&&typeof ref==='string'&&(IMAGE_EXT.test(ref)||IMAGE_DATA.test(ref))))refs.push(mediaEntry(ref,a.title||a.name||a.alt));
+  }
+  for(const [value,title] of [[extra.image,extra.image_title],[r.image,r.image_title]])if(typeof value==='string')refs.push(mediaEntry(value,title));
+  return uniqueMedia(refs);
+}
+function imageFilesInput(){
+  const f=input('','file');f.accept='image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif';f.multiple=true;return f;
+}
+function imageImportField(f){return append(el('div','field'),field('함께 불러올 이미지 (선택, 여러 장 가능)',f),el('p','small muted','채팅 파일에 이미지 경로만 있으면 같은 이름의 원본 이미지 파일을 함께 선택해 주세요.'))}
+async function compactChatImage(file){return readMoodImage(file,true,true)}
+async function compactEmbeddedImage(src){
+  if(src.length<=200000)return src;
+  const m=src.match(/^data:(image\/[^;]+);base64,(.*)$/i);if(!m)throw Error('이미지 형식을 읽을 수 없어요.');
+  const raw=atob(m[2]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  return compactChatImage(new File([bytes],'첨부 이미지.'+m[1].split('/')[1],{type:m[1]}));
+}
+async function linkChatImages(rows,files=[]){
+  const candidates=new Map(),cache=new Map();
+  for(const f of Array.from(files||[])){const base=imageFileName(f.name).toLowerCase();if(!base)continue;const list=candidates.get(base)||[];list.push(f);candidates.set(base,list)}
+  let linked=0,available=0,missing=0;
+  for(const row of rows)for(const m of Array.isArray(row.media)?row.media:[]){
+    if(!isRecord(m))continue;
+    const refName=imageFileName(m.ref).toLowerCase(),titleName=imageFileName(m.title).toLowerCase();
+    const matches=candidates.get(refName)||candidates.get(titleName)||[];
+    if(matches.length===1&&(!m.src||!IMAGE_DATA.test(m.src))){
+      const f=matches[0];if(!cache.has(f))cache.set(f,compactChatImage(f));
+      try{m.src=await cache.get(f);linked++}catch(e){throw Error('이미지 '+f.name+' 불러오기 실패: '+e.message)}
+    }else if(typeof m.src==='string'&&IMAGE_DATA.test(m.src)&&m.src.length>200000){
+      try{m.src=await compactEmbeddedImage(m.src)}catch(e){delete m.src;m.title=(m.title||'첨부 이미지')+' (내장 이미지 처리 실패)'}
+    }
+    if(safeImageURL(m.src))available++;else{delete m.src;missing++}
+  }
+  return {linked,available,missing};
+}
+function importResultText(imported){
+  const a=imported.imageStats||{available:0,missing:0};
+  return imported.chatMessages.length+'개의 대화'+(a.available?' · 이미지 '+a.available+'개':'')+' 불러왔어요.'+(a.missing?' 원본 이미지 '+a.missing+'개는 추가 연결이 필요해요.':'');
+}
 function parseChatFile(source){
   const text=source.replace(/^\uFEFF/,'').trim();if(!text)throw Error('파일이 비어 있어요.');
   let entries;
@@ -743,14 +853,15 @@ function parseChatFile(source){
   const rows=[];
   for(const r of entries){
     const message=typeof r.mes==='string'?r.mes:typeof r.message==='string'?r.message:typeof r.content==='string'?r.content:null;
-    if(message===null){if(r===header||r.chat_metadata!==undefined||r.user_name!==undefined||r.character_name!==undefined||Array.isArray(r.messages)||Array.isArray(r.chat))continue;throw Error('대화 내용(mes 또는 content)이 없는 항목이 있어요. 파일 형식을 확인해 주세요.')}
+    const extracted=extractMessageImages(message??''),media=importedMedia(r,extracted.media);
+    if(message===null&&!media.length){if(r===header||r.chat_metadata!==undefined||r.user_name!==undefined||r.character_name!==undefined||Array.isArray(r.messages)||Array.isArray(r.chat))continue;throw Error('대화 내용(mes 또는 content)이 없는 항목이 있어요. 파일 형식을 확인해 주세요.')}
     const name=cleanName(r.name),role=String(r.role||'').toLowerCase();
     const system=r.is_system===true||r.is_system==='true'||role==='system';
     const isUser=!system&&(r.is_user===true||r.is_user==='true'||r.is_user===1||role==='user'||r.side==='right'||(r.is_user===undefined&&name&&((user&&name===user)||name==='{{user}}')));
     const side=isUser?'right':'left';
     if(!system&&isUser&&!user&&name&&name!=='{{user}}')user=name;
     if(!system&&!isUser&&!char&&name&&name!=='{{char}}')char=name;
-    rows.push({side,message,name,...(system?{role:'system'}:{}),...(r.send_date!==undefined?{sendDate:String(r.send_date)}:{})});
+    rows.push({side,message:extracted.text,name,...(media.length?{media}:{}),...(system?{role:'system'}:{}),...(r.send_date!==undefined?{sendDate:String(r.send_date)}:{})});
   }
   if(!rows.length)throw Error('불러올 대화가 없어요.');
   user=user||'나';char=char||'캐릭터';
@@ -761,15 +872,16 @@ function parseChatFile(source){
   }
   return {chatSettings:{leftName:char,rightName:user},chatMessages:rows};
 }
-async function readChatFile(file){if(!file)throw Error('채팅 파일을 선택해 주세요.');if(file.size>25*1024*1024)throw Error('파일이 너무 커요. 25MB 이하의 채팅 파일을 선택해 주세요.');return parseChatFile(await file.text())}
+async function readChatFile(file,images=[]){if(!file)throw Error('채팅 파일을 선택해 주세요.');if(file.size>25*1024*1024)throw Error('파일이 너무 커요. 25MB 이하의 채팅 파일을 선택해 주세요.');const result=parseChatFile(await file.text());result.imageStats=await linkChatImages(result.chatMessages,images);return result}
 function createPage(title,format,content,imported){
   return {id:makeId('page'),type:'page',name:title,format,content:content||'',display:'bubble',chatSettings:{leftName:'캐릭터',rightName:'나',...(imported?.chatSettings||{})},chatMessages:imported?.chatMessages||[],source:imported?'sillytavern':'manual',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}
 }
 function newPageDialog(target=currentFolder(),importFirst=false){
   const name=input(),parent=select(folderOptions(),target),source=select([['manual','직접 작성'],['file','실리태번 채팅 파일 불러오기']],importFirst?'file':'manual'),format=select([['chat','채팅 / 소설 로그'],['text','일반 텍스트'],['html','HTML']],'chat'),file=input('','file');
   name.placeholder='예: 첫 만남';file.accept='.jsonl,.json,.txt,application/json,text/plain,application/x-ndjson';
+  const images=imageFilesInput(),imageField=imageImportField(images);
   const fileField=field('채팅 파일 (.jsonl / .json)',file),formatField=field('기록 형식',format),err=el('p','danger');err.setAttribute('role','alert');
-  function sync(){fileField.hidden=source.value!=='file';formatField.hidden=source.value==='file';saveButton.textContent=source.value==='file'?'불러오기':'만들기'}
+  function sync(){fileField.hidden=source.value!=='file';imageField.hidden=source.value!=='file';formatField.hidden=source.value==='file';saveButton.textContent=source.value==='file'?'불러오기':'만들기'}
   file.addEventListener('change',()=>{if(file.files[0]&&!name.value.trim())name.value=file.files[0].name.replace(/\.(jsonl|json|txt)$/i,'')});
   source.addEventListener('change',sync);
   async function save(){
@@ -777,16 +889,16 @@ function newPageDialog(target=currentFolder(),importFirst=false){
     if(!discardOkay())return;saveButton.disabled=true;err.textContent='';
     try{
       const version=dialogVersion;
-      const imported=source.value==='file'?await readChatFile(file.files[0]):null;
+      const imported=source.value==='file'?await readChatFile(file.files[0],images.files):null;
       if(version!==dialogVersion||!$('dialog').open)return;
       const page=createPage(name.value.trim(),imported?'chat':format.value,'',imported);
       if(!change(d=>{d.nodes[page.id]=page;d.nodes[parent.value].children.push(page.id)}))return;
       closeEdit();closeDialog();$('search').value='';selectNode(page.id);
-      if(imported)toast(imported.chatMessages.length+'개의 대화를 불러왔어요.');else startEdit();
+      if(imported)toast(importResultText(imported));else startEdit();
     }catch(e){err.textContent=e.message}finally{saveButton.disabled=false}
   }
   const saveButton=button('만들기',save,'primary');
-  showDialog('로그 작성',[field('로그 이름',name),field('만들 위치',parent),field('작성 방식',source),formatField,fileField,err],[cancelButton(),saveButton]);sync();onEnter(name,save);name.focus();
+  showDialog('로그 작성',[field('로그 이름',name),field('만들 위치',parent),field('작성 방식',source),formatField,fileField,imageField,err],[cancelButton(),saveButton]);sync();onEnter(name,save);name.focus();
 }
 function chatSettings(n){const s=isRecord(n.chatSettings)?n.chatSettings:{};return {...s,leftName:typeof s.leftName==='string'?s.leftName:'캐릭터',rightName:typeof s.rightName==='string'?s.rightName:'나'}}
 function substitute(text,n,row){const s={...chatSettings(n),...(isRecord(row?.macroNames)?row.macroNames:{})};return String(text).replace(/\{\{char\}\}/gi,()=>s.leftName||'캐릭터').replace(/\{\{user\}\}/gi,()=>s.rightName||'나')}
@@ -818,15 +930,33 @@ function renderReadingText(text,markdown=true){
 function safeAvatar(value){return typeof value==='string'&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(value)&&value.length<350000}
 function avatar(name,src){if(safeAvatar(src)){const im=el('img','avatar');im.src=src;im.alt=name+' 프로필';return im}const a=el('div','avatar',Array.from(String(name||'?'))[0]);a.setAttribute('aria-hidden','true');return a}
 function rowSide(row){return row.role==='system'?'system':row.side==='right'?'right':'left'}
+function renderMessageMedia(items){
+  const valid=Array.isArray(items)?items.filter(isRecord):[];if(!valid.length)return null;
+  const group=el('div','log-media');
+  for(const m of valid){
+    const url=safeImageURL(m.src),figure=el('figure','log-media-item'),title=String(m.title||imageFileName(m.ref)||'첨부 이미지').slice(0,200);
+    const unavailable=()=>{figure.replaceChildren(el('div','missing-media','이미지 연결 필요 · '+title))};
+    if(url){const img=el('img','log-image');img.alt=title;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.addEventListener('error',unavailable);img.src=url;figure.append(img)}
+    else unavailable();
+    group.append(figure);
+  }
+  return group;
+}
+function messageContents(row,n){
+  const inline=extractMessageImages(substitute(row.message,n,row)),media=uniqueMedia([...(Array.isArray(row.media)?row.media.filter(isRecord):[]),...inline.media]);
+  const content=renderReadingText(inline.text);
+  if(media.length){if(!inline.text.trim())content.replaceChildren();append(content,renderMessageMedia(media))}
+  return {content,media};
+}
 function renderChat(n,mode){
   const rows=Array.isArray(n.chatMessages)?n.chatMessages:[],s=chatSettings(n),thread=el('div',mode==='novel'?'novel-thread':'chat-thread');
   for(const row of rows){
     const side=rowSide(row),name=labelFor(row,n),av=theme.showAvatars&&side!=='system'?avatar(name,side==='right'?s.rightAvatar:s.leftAvatar):null;
-    const content=renderReadingText(substitute(row.message,n,row));
+    const {content,media}=messageContents(row,n);
     if(mode==='novel'){
       const block=el('article','novel-block '+side),title=append(el('div','novel-name'),av,el('span','',name));content.classList.add('novel-content');append(block,title,content);thread.append(block);
     }else{
-      const block=el('article','chat-row '+side),bubble=append(el('div','chat-bubble'),content),text=append(el('div','chat-copy'),el('div','chat-name',name),bubble);append(block,av,text);thread.append(block);
+      const block=el('article','chat-row '+side);if(media.length)block.classList.add('has-media');const bubble=append(el('div','chat-bubble'),content),text=append(el('div','chat-copy'),el('div','chat-name',name),bubble);append(block,av,text);thread.append(block);
     }
   }
   if(!rows.length)thread.append(el('p','muted','아직 대화가 없어요. 편집에서 작성하거나 파일을 불러와 주세요.'));
@@ -835,7 +965,7 @@ function renderChat(n,mode){
 function updateReadingWorkspace(n){
   const ws=$('workspace');ws.classList.toggle('reading-workspace',!!n);
   ws.classList.remove('mood-surface');delete ws.dataset.mood;
-  applyReadingStyles(ws.style,{...theme,card:n?theme.bg:theme.card});
+  applyReadingStyles(ws.style,theme);
 }
 function renderSiteCover(cover){
   const c=normalizeCover(cover);if(c.mode==='none')return null;
@@ -1007,6 +1137,7 @@ function renderEdit(){
   left.addEventListener('input',()=>{draft.chatSettings.leftName=left.value;markDirty()});right.addEventListener('input',()=>{draft.chatSettings.rightName=right.value;markDirty()});
   const leftBox=append(el('div','field'),field('캐릭터 이름 (왼쪽)',left),avatarEdit('left')),rightBox=append(el('div','field'),field('유저 이름 (오른쪽)',right),avatarEdit('right'));
   append(names,el('h2','','화자 및 프로필'),append(el('div','two'),leftBox,rightBox));shell.append(names);
+  if(n.chatMessages.some(r=>Array.isArray(r.media)&&r.media.some(m=>isRecord(m)&&m.ref&&!safeImageURL(m.src))))header.append(button('누락 이미지 연결',linkImagesDialog));
   const compose=el('div','edit-card'),side=select([['left','캐릭터'],['right','유저'],['system','시스템']],'left'),message=el('textarea');message.placeholder='대사 또는 지문을 입력하세요. (Enter: 추가 / Shift+Enter: 줄바꿈)';message.rows=3;
   if(n.pendingMessage){message.value=n.pendingMessage.text||'';side.value=n.pendingMessage.side||'left'}
   function track(){if(message.value){n.pendingMessage={text:message.value,side:side.value};markDirty()}else delete n.pendingMessage}
@@ -1033,7 +1164,7 @@ function renderEdit(){
         const actions=el('div','message-actions'),up=button('↑',()=>{[n.chatMessages[i-1],n.chatMessages[i]]=[n.chatMessages[i],n.chatMessages[i-1]];markDirty();renderMessages()},'','위로 이동'),down=button('↓',()=>{[n.chatMessages[i+1],n.chatMessages[i]]=[n.chatMessages[i],n.chatMessages[i+1]];maxVisible=Math.max(maxVisible,i+2);markDirty();renderMessages()},'','아래로 이동');
         up.disabled=i===0||editingMessageIndex!==null;down.disabled=i===n.chatMessages.length-1||editingMessageIndex!==null;
         append(actions,up,down,button('수정',()=>{if(editingMessageIndex!==null)return toast('현재 대화를 먼저 적용하거나 취소해 주세요.');editingMessageIndex=i;editingMessage=null;renderMessages()}),button('삭제',()=>{if(editingMessageIndex!==null)return toast('현재 대화를 먼저 적용하거나 취소해 주세요.');if(confirm('이 대화를 삭제할까요?')){n.chatMessages.splice(i,1);editingMessageIndex=null;markDirty();renderMessages()}},'danger'));
-        meta.append(actions);append(row,meta,formatMarkdown(substitute(r.message,n,r)));
+        meta.append(actions);const rendered=messageContents(r,n);append(row,meta,rendered.content);
       }
       list.append(row);
     });
@@ -1043,11 +1174,23 @@ function renderEdit(){
   append(listCard,append(el('div','row'),count,el('div','spacer'),button('전체 삭제',()=>{if(editingMessageIndex!==null)return toast('현재 대화를 먼저 적용하거나 취소해 주세요.');if(n.chatMessages.length&&confirm('이 로그의 모든 대화를 삭제할까요? 저장하기 전까지는 취소할 수 있어요.')){n.chatMessages=[];editingMessageIndex=null;markDirty();renderMessages()}},'danger')),list);
   shell.append(listCard);renderMessages();return shell;
 }
+function linkImagesDialog(){
+  if(!draft||editingMessageIndex!==null)return toast('대화 수정을 먼저 마쳐 주세요.');
+  const files=imageFilesInput(),err=el('p','danger');
+  const save=button('연결',async()=>{
+    const version=dialogVersion,id=draft.id,rows=copy(draft.chatMessages);save.disabled=true;
+    try{const stats=await linkChatImages(rows,files.files);if(version!==dialogVersion||!$('dialog').open||draft?.id!==id)return;
+      if(!stats.linked){err.textContent='일치하는 이미지 파일을 찾지 못했어요. 파일명을 확인해 주세요.';return}
+      draft.chatMessages=rows;markDirty();closeDialog();refreshEditor();toast(stats.linked+'개 이미지가 연결됐어요. 저장 버튼을 눌러 주세요.');
+    }catch(e){err.textContent=e.message}finally{save.disabled=false}
+  },'primary');
+  showDialog('누락 이미지 연결',[imageImportField(files),err],[cancelButton(),save]);
+}
 function importDialog(){
-  if(!draft)return;if(editingMessageIndex!==null)return toast('수정 중인 대화를 먼저 적용하거나 취소해 주세요.');const file=input('','file');file.accept='.jsonl,.json,.txt,application/json,text/plain';const strategy=select([['append','현재 대화 뒤에 추가'],['replace','현재 대화를 교체']],'append'),err=el('p','danger');err.setAttribute('role','alert');
+  if(!draft)return;if(editingMessageIndex!==null)return toast('수정 중인 대화를 먼저 적용하거나 취소해 주세요.');const file=input('','file');file.accept='.jsonl,.json,.txt,application/json,text/plain';const images=imageFilesInput(),strategy=select([['append','현재 대화 뒤에 추가'],['replace','현재 대화를 교체']],'append'),err=el('p','danger');err.setAttribute('role','alert');
   const save=button('불러오기',async()=>{
     save.disabled=true;try{
-      const version=dialogVersion,id=draft.id;const imported=await readChatFile(file.files[0]);
+      const version=dialogVersion,id=draft.id;const imported=await readChatFile(file.files[0],images.files);
       if(version!==dialogVersion||!$('dialog').open||draft?.id!==id)return;
       if(strategy.value==='replace'&&draft.chatMessages.length&&!confirm('기존 대화가 불러온 파일로 교체됩니다. 진행할까요?'))return;
       const empty=!draft.chatMessages.length;
@@ -1057,21 +1200,21 @@ function importDialog(){
         for(const r of imported.chatMessages){if(!r.name&&r.role!=='system'){const k=r.side==='right'?'rightName':'leftName';if(sourceNames[k]!==dest[k])r.name=sourceNames[k]}if(sourceNames.leftName!==dest.leftName||sourceNames.rightName!==dest.rightName)r.macroNames={leftName:sourceNames.leftName,rightName:sourceNames.rightName}}
         draft.chatMessages=draft.chatMessages.concat(imported.chatMessages);
       }
-      draft.format='chat';draft.source='sillytavern';editingMessageIndex=null;editingMessage=null;markDirty();closeDialog();refreshEditor();toast(imported.chatMessages.length+'개의 대화를 불러왔어요. 저장 버튼으로 적용해 주세요.');
+      draft.format='chat';draft.source='sillytavern';editingMessageIndex=null;editingMessage=null;markDirty();closeDialog();refreshEditor();toast(importResultText(imported)+' 저장 버튼으로 적용해 주세요.');
     }catch(e){err.textContent=e.message}finally{save.disabled=false}
   },'primary');
-  showDialog('실리태번 채팅 파일 불러오기',[field('채팅 파일',file),field('가져오기 방식',strategy),el('p','muted','실리태번에서 내보낸 .jsonl 채팅을 선택해 주세요. 파일은 이 브라우저에서만 처리됩니다.'),err],[cancelButton(),save])
+  showDialog('실리태번 채팅 파일 불러오기',[field('채팅 파일',file),imageImportField(images),field('가져오기 방식',strategy),el('p','muted','실리태번에서 내보낸 .jsonl 채팅을 선택해 주세요. 파일은 이 브라우저에서만 처리됩니다.'),err],[cancelButton(),save])
 }
 function colorControl(key,label,t){const value=input(t[key],'color');return {key,value,element:append(el('label','color-field'),el('span','',label),value)}}
 function fileAsDataURL(file,mime){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).replace(/^data:[^;,]+;/,'data:'+mime+';'));reader.onerror=()=>reject(Error('파일 읽기에 실패했어요.'));reader.readAsDataURL(file)})}
-async function readMoodImage(file,sticker=false){
+async function readMoodImage(file,sticker=false,chatImage=false){
   if(!file||!(/^image\/(?:jpeg|png|webp|gif|avif)$/i.test(file.type)||(!file.type&&/\.(?:jpe?g|png|webp|gif|avif)$/i.test(file.name))))throw Error('JPG, PNG, WebP, GIF 또는 AVIF 이미지 파일을 선택해 주세요.');
   if(file.size>25*1024*1024)throw Error('25MB 이하 이미지 파일을 선택해 주세요.');
   const url=URL.createObjectURL(file);
   try{
     const img=new Image();img.src=url;await img.decode();
     const nw=img.naturalWidth,nh=img.naturalHeight;if(!nw||!nh)throw Error('이미지 크기를 읽을 수 없어요.');
-    let scale=Math.min(1,(sticker?1100:1700)/Math.max(nw,nh));
+    let scale=Math.min(1,(chatImage?1800:sticker?1100:1900)/Math.max(nw,nh));
     const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
     if(!ctx)throw Error('이미지를 처리할 수 없어요.');
     for(let i=0;i<6;i++){
@@ -1080,7 +1223,7 @@ async function readMoodImage(file,sticker=false){
       for(const quality of [.85,.72,.57]){
         let encoded=canvas.toDataURL('image/webp',quality);
         if(!encoded.startsWith('data:image/webp'))encoded=canvas.toDataURL(sticker?'image/png':'image/jpeg',quality);
-        if(validMoodImage(encoded)&&(!sticker||encoded.length<=250000))return encoded;
+        if(validMoodImage(encoded)&&(!sticker||encoded.length<=(chatImage?200000:250000)))return encoded;
       }
       scale*=.72;
     }
@@ -1093,7 +1236,7 @@ function siteHeaderPicker(initial){
   const mode=select([['none','헤더 없음'],['color','단색 헤더'],['photo','이미지 헤더']],state.mode),file=input('','file');
   file.accept='image/jpeg,image/png,image/webp,image/gif,image/avif';file.hidden=true;
   const color=input(state.color,'color'),height=input(state.height,'range'),position=select([['top','위쪽'],['center','가운데'],['bottom','아래쪽']],state.position);
-  height.min=110;height.max=340;height.step=10;
+  height.min=110;height.max=500;height.step=10;
   const heightLabel=el('span','field-label'),photoInfo=el('span','small muted');
   const colorField=append(el('label','color-field'),el('span','','헤더 색상'),color),heightField=append(el('label','field'),heightLabel,height),positionField=field('이미지 위치',position);
   const remove=button('이미지 제거',()=>{if(busy)return;state.photo='';if(state.mode==='photo')state.mode='none';refresh()},'danger');
@@ -1121,35 +1264,37 @@ function siteHeaderPicker(initial){
     const old=select([['','기존 로그 커버 선택'],...previous.map(n=>[n.id,n.name])]);
     controls.append(append(el('div','row'),old,button('가져오기',()=>{if(!busy&&old.value&&node(old.value)){state=normalizeCover(node(old.value).appearance?.cover);refresh()}})));
   }
-  append(box,el('summary','','사이트 헤더'),controls);refresh();
+  append(box,el('summary','','사이트 헤더'),controls);box.open=true;refresh();
   return {box,get:()=>normalizeCover(state),set:value=>{generation++;state=normalizeCover(value);refresh()},isBusy:()=>busy};
 }
 function readingDialog(){
-  const settings=el('div','reading-controls'),temp=copy(theme),preview=el('div','reading-sample');
+  const settings=el('div','reading-controls'),temp=copy(theme),preview=el('div','reading-sample'),full=input('','checkbox');full.checked=temp.fullReadingWidth;
   append(preview,append(el('div','sample-message'),el('div','sample-name','캐릭터'),append(el('div','sample-bubble'),renderReadingText('*창문 너머로 선선한 바람이 불어왔다.*\n\n“오늘은 천천히 걸어 볼까?”'))),append(el('div','sample-message right'),el('div','sample-name','유저'),append(el('div','sample-bubble'),renderReadingText('응, 좋아. 같이 가자.'))));
-  const descriptors=[['fontSize','글자 크기',12,30,1,'px'],['lineHeight','줄 간격',1.2,3,.05,''],['paragraphGap','문단 간격',4,32,1,'px'],['messageGap','대화 간격',8,64,2,'px'],['readingWidth','본문 너비',420,1800,20,'px']];
+  const descriptors=[['fontSize','글자 크기',12,30,1,'px'],['lineHeight','줄 간격',1.2,3,.05,''],['paragraphGap','문단 간격',4,32,1,'px'],['messageGap','대화 간격',8,64,2,'px'],['readingWidth','본문 최대 너비',420,3000,20,'px']];
   const controls=descriptors.map(([key,label,min,max,step,unit])=>{
     const v=input(temp[key],'range');v.min=min;v.max=max;v.step=step;const cap=el('span','field-label');
     function refresh(){cap.textContent=label+' · '+Number(v.value)+unit;temp[key]=Number(v.value);applyReadingStyles(preview.style,temp)}
     v.addEventListener('input',refresh);refresh();settings.append(append(el('label','field'),cap,v));return {key,v,refresh};
   });
+  const widthControl=controls.find(c=>c.key==='readingWidth');function syncWidth(){temp.fullReadingWidth=full.checked;widthControl.v.disabled=full.checked;applyReadingStyles(preview.style,temp)}full.addEventListener('change',syncWidth);syncWidth();
   const font=select([['system-ui','기본 고딕'],['serif','명조'],['sans-serif','고딕'],['monospace','고정폭'],...(theme.fontData?[['custom','사용자 글꼴']]:[])],theme.fontFamily);
   font.addEventListener('change',()=>{temp.fontFamily=font.value;applyReadingStyles(preview.style,temp)});
   applyReadingStyles(preview.style,temp);
-  showDialog('읽기 설정',[settings,field('본문 글꼴',font),el('div','field-label','미리보기'),preview],[button('추천 설정',()=>{for(const c of controls){c.v.value=defaults[c.key];c.refresh()}},'ghost'),cancelButton(),button('적용',()=>{if(storeTheme(temp)){closeDialog();renderMain({keepScroll:true});toast('읽기 설정을 저장했어요.')}},'primary')]);
+  showDialog('읽기 설정',[append(el('label','row'),full,el('span','','화면 전체 너비 사용')),settings,field('본문 글꼴',font),el('div','field-label','미리보기'),preview],[button('추천 설정',()=>{for(const c of controls){c.v.value=defaults[c.key];c.refresh()}full.checked=true;syncWidth()},'ghost'),cancelButton(),button('적용',()=>{if(storeTheme(temp)){closeDialog();renderMain({keepScroll:true});toast('읽기 설정을 저장했어요.')}},'primary')]);
 }
 function themeDialog(){
   let temp=copy(theme);
-  const headerPicker=siteHeaderPicker(temp.siteHeader);
+  const headerPicker=siteHeaderPicker(temp.siteHeader),fullWidth=input('','checkbox');fullWidth.checked=temp.fullReadingWidth;
   const colors=el('div','theme-grid'),settings=el('div','theme-settings'),presetName=input(),presetSelect=select([['','저장된 테마 선택'],...Object.keys(presets).sort().map(k=>[k,k])]);
-  const colorFields=[['themeColor','포인트'],['bg','전체 배경색'],['card','카드'],['text','본문 글자'],['border','테두리'],['bubbleLeft','캐릭터 말풍선'],['bubbleRight','유저 말풍선'],['charColor','캐릭터 이름'],['userColor','유저 이름']].map(([k,v])=>colorControl(k,v,temp));colorFields.forEach(c=>colors.append(c.element));
+  const colorFields=[['themeColor','포인트'],['bg','전체 배경색'],['card','로그 본문 배경색'],['text','본문 글자'],['border','테두리'],['bubbleLeft','캐릭터 말풍선'],['bubbleRight','유저 말풍선'],['charColor','캐릭터 이름'],['userColor','유저 이름']].map(([k,v])=>colorControl(k,v,temp));colorFields.forEach(c=>colors.append(c.element));
   const font=select([['system-ui','시스템 기본'],['serif','명조 계열'],['sans-serif','고딕 계열'],['monospace','고정폭'],['custom','사용자 글꼴']],temp.fontFamily),fontFile=input('','file');fontFile.accept='.woff,.woff2,.ttf,.otf';fontFile.hidden=true;
   const fontLabel=el('span','small muted',temp.fontData?'사용자 글꼴 등록됨':'등록된 사용자 글꼴 없음'),showAvatar=el('input');showAvatar.type='checkbox';showAvatar.checked=temp.showAvatars;
-  const rangeFields=[['fontSize','글자 크기',12,30,1,'px'],['lineHeight','줄 간격',1.2,3,.05,''],['messageGap','대화 간격',8,64,2,'px'],['paragraphGap','문단 간격',4,32,1,'px'],['readingWidth','본문 최대 너비',420,1800,20,'px'],['sidebarWidth','사이드바 너비',210,480,5,'px']].map(([k,label,min,max,step,unit])=>{
+  const rangeFields=[['fontSize','글자 크기',12,30,1,'px'],['lineHeight','줄 간격',1.2,3,.05,''],['messageGap','대화 간격',8,64,2,'px'],['paragraphGap','문단 간격',4,32,1,'px'],['readingWidth','본문 최대 너비',420,3000,20,'px'],['sidebarWidth','사이드바 너비',210,480,5,'px']].map(([k,label,min,max,step,unit])=>{
     const v=input(temp[k],'range');v.min=min;v.max=max;v.step=step;const caption=el('span','field-label');const refresh=()=>caption.textContent=label+' · '+v.value+unit;v.addEventListener('input',refresh);refresh();settings.append(append(el('label','field'),caption,v));return {k,v,refresh};
   });
-  function collect(){for(const c of colorFields)temp[c.key]=c.value.value;rangeFields.forEach(x=>temp[x.k]=Number(x.v.value));temp.fontFamily=font.value;temp.showAvatars=showAvatar.checked;temp.siteHeader=headerPicker.get();return normalizeTheme(temp)}
-  function populate(t){temp=normalizeTheme(t);headerPicker.set(temp.siteHeader);colorFields.forEach(c=>c.value.value=temp[c.key]);rangeFields.forEach(x=>{x.v.value=temp[x.k];x.refresh()});font.value=temp.fontFamily;showAvatar.checked=temp.showAvatars;fontLabel.textContent=temp.fontData?'사용자 글꼴 등록됨':'등록된 사용자 글꼴 없음'}
+  const widthRange=rangeFields.find(x=>x.k==='readingWidth');function syncFullWidth(){widthRange.v.disabled=fullWidth.checked}fullWidth.addEventListener('change',syncFullWidth);syncFullWidth();
+  function collect(){temp.fullReadingWidth=fullWidth.checked;for(const c of colorFields)temp[c.key]=c.value.value;rangeFields.forEach(x=>temp[x.k]=Number(x.v.value));temp.fontFamily=font.value;temp.showAvatars=showAvatar.checked;temp.siteHeader=headerPicker.get();return normalizeTheme(temp)}
+  function populate(t){temp=normalizeTheme(t);headerPicker.set(temp.siteHeader);fullWidth.checked=temp.fullReadingWidth;syncFullWidth();colorFields.forEach(c=>c.value.value=temp[c.key]);rangeFields.forEach(x=>{x.v.value=temp[x.k];x.refresh()});font.value=temp.fontFamily;showAvatar.checked=temp.showAvatars;fontLabel.textContent=temp.fontData?'사용자 글꼴 등록됨':'등록된 사용자 글꼴 없음'}
   fontFile.addEventListener('change',async()=>{
     try{
       const file=fontFile.files[0];if(!file)return;const ext=file.name.split('.').pop().toLowerCase(),mime=({woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf',otf:'font/otf'})[ext];
@@ -1161,7 +1306,7 @@ function themeDialog(){
   function persistPresets(next){try{localStorage.setItem(THEME_PRESETS_KEY,JSON.stringify(next));presets=next;updatePresets();return true}catch(e){storageError(e);return false}}
   presetName.placeholder='테마 이름';
   const presetBox=append(el('div','field'),el('span','field-label','테마 프리셋'),append(el('div','row'),presetSelect,button('불러오기',()=>{if(own(presets,presetSelect.value))populate(presets[presetSelect.value])}),button('삭제',()=>{const k=presetSelect.value;if(!own(presets,k)||!confirm('프리셋을 삭제할까요?'))return;const next=copy(presets);delete next[k];persistPresets(next)},'danger')),append(el('div','row'),presetName,button('프리셋 저장',()=>{if(headerPicker.isBusy())return toast('헤더 이미지 처리가 끝난 후 저장해 주세요.');const k=presetName.value.trim();if(!k||['__proto__','constructor','prototype'].includes(k))return toast('테마 이름을 입력해 주세요.');if(own(presets,k)&&!confirm('같은 이름의 프리셋을 덮어쓸까요?'))return;const next={...presets,[k]:collect()};if(persistPresets(next)){presetName.value='';presetSelect.value=k;toast('프리셋을 저장했어요.')}})));
-  showDialog('디자인 설정',[presetBox,colors,headerPicker.box,settings,field('본문 글꼴',font),append(el('div','row wrap'),fontFile,fontLabel,button('글꼴 등록',()=>fontFile.click()),button('글꼴 삭제',()=>{temp.fontData='';if(font.value==='custom')font.value='system-ui';fontLabel.textContent='등록된 사용자 글꼴 없음'},'danger')),append(el('label','row'),showAvatar,el('span','','프로필 이미지 표시'))],[button('기본값',()=>populate(defaults),'ghost'),cancelButton(),button('적용',()=>{if(headerPicker.isBusy())return toast('헤더 이미지 처리가 끝난 후 적용해 주세요.');if(storeTheme(collect())){closeDialog();if(!draft)renderMain({keepScroll:true});else updateReadingWorkspace(draftPreview?draft:null);toast('디자인을 저장했어요.')}},'primary')]);
+  showDialog('테마 설정',[headerPicker.box,presetBox,colors,append(el('label','row'),fullWidth,el('span','','화면 전체 너비 사용')),settings,field('본문 글꼴',font),append(el('div','row wrap'),fontFile,fontLabel,button('글꼴 등록',()=>fontFile.click()),button('글꼴 삭제',()=>{temp.fontData='';if(font.value==='custom')font.value='system-ui';fontLabel.textContent='등록된 사용자 글꼴 없음'},'danger')),append(el('label','row'),showAvatar,el('span','','프로필 이미지 표시'))],[button('기본값',()=>populate(defaults),'ghost'),cancelButton(),button('적용',()=>{if(headerPicker.isBusy())return toast('헤더 이미지 처리가 끝난 후 적용해 주세요.');if(storeTheme(collect())){closeDialog();if(!draft)renderMain({keepScroll:true});else updateReadingWorkspace(draftPreview?draft:null);toast('디자인을 저장했어요.')}},'primary')]);
 }
 function downloadJSON(value,name){const blob=new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportBackup(){const date=new Date().toISOString().slice(0,10);if(brokenData){downloadJSON(rawData||'', 'umai-log-recovery-'+date+'.json');return}downloadJSON({version:2,app:'Umai Log',exportedAt:new Date().toISOString(),data,theme,themePresets:presets,ui:{collapsedFolders:ui.collapsedFolders}},'umai-log-backup-'+date+'.json');toast('백업 파일을 만들었어요.')}
