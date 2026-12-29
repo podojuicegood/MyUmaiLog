@@ -10,7 +10,7 @@
   --theme-color:#424242; --bg:#f5f5f5; --card-bg:#fff; --text:#282828; --line:#dedede;
   --bubble-left-bg:#fff; --bubble-right-bg:#ededed; --muted:color-mix(in srgb,var(--text) 62%,var(--bg));
   --panel:color-mix(in srgb,var(--bg) 91%,var(--theme-color)); --hover:color-mix(in srgb,var(--theme-color) 10%,var(--card-bg));
-  --danger:#b83e55; --side-width:290px; --reading-width:850px; --reading-size:18px; --reading-name-size:20px; --reading-line:1.95; --message-gap:28px; --paragraph-gap:13px;
+  --danger:#b83e55; --side-width:290px; --reading-width:850px; --reading-size:18px; --reading-name-size:20px; --reading-avatar-size:64px; --reading-line:1.95; --message-gap:28px; --paragraph-gap:13px;
   --char-color:#303030; --user-color:#555555; --reading-font:inherit; --radius:12px;
 }
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Inter,Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
@@ -471,7 +471,30 @@ dialog{border-radius:10px;border-color:var(--shell-border);box-shadow:0 12px 50p
 .numeric-setting-row input[type=range]{margin:0;min-width:0}
 .numeric-setting-row input[type=number]{width:100%;padding:7px 8px;border-radius:5px;text-align:right;font-variant-numeric:tabular-nums}
 .numeric-setting-row input:disabled{opacity:.52;cursor:not-allowed}
-.reading-controls{grid-template-columns:1fr;gap:13px}
+ .reading-controls{grid-template-columns:1fr;gap:13px}
+ /* Align the brand with the root category; the desktop breadcrumb begins at the sidebar edge. */
+ .site-top .appbar{padding-left:12px;column-gap:12px}
+ .appbar-left{min-width:0;gap:9px;justify-content:flex-start}
+ .appbar-left .brand-home{padding-left:6px!important;flex:none}
+ .appbar-left #showSide{flex:none}
+ @media(min-width:1001px){
+   .app:not(.side-hidden) .site-top .appbar{grid-template-columns:calc(var(--side-width) - 24px) minmax(0,1fr) minmax(0,auto)}
+ }
+ /* Use the same profile dimensions in chat, novel and the reading preview. */
+ .reading-page,.reading-sample{--avatar-display-size:var(--reading-avatar-size,64px)}
+ .reading-page .chat-row .avatar,.reading-page .novel-name .avatar,.reading-sample .avatar{
+   width:var(--avatar-display-size);height:var(--avatar-display-size);flex:0 0 var(--avatar-display-size);font-size:clamp(14px,calc(var(--avatar-display-size) * .34),30px);object-fit:cover;aspect-ratio:1
+ }
+ .reading-page .novel-name{gap:12px}
+ .reading-page .novel-name span{min-width:0;overflow-wrap:anywhere}
+ .reading-page .chat-copy,.reading-sample .sample-copy{min-width:0;max-width:100%}
+ .reading-sample .sample-message{display:flex;align-items:flex-start;gap:10px}
+ .reading-sample .sample-message.right{flex-direction:row-reverse}
+ .reading-sample .avatar{--avatar-display-size:min(var(--reading-avatar-size,64px),18vw);}
+ @media(max-width:760px){
+   .reading-page{--avatar-display-size:min(var(--reading-avatar-size,64px),20vw)}
+   .appbar-left{gap:5px}
+ }
 </style>
 </head>
 <body>
@@ -480,8 +503,8 @@ dialog{border-radius:10px;border-color:var(--shell-border);box-shadow:0 12px 50p
     <div id="siteHeader" class="site-banner" hidden aria-hidden="true"></div>
     <div class="appbar">
     <div class="appbar-left">
-      <button id="showSide" type="button" aria-label="사이드바 열기" aria-expanded="false" aria-controls="sidebar"><span class="sidebar-symbol" aria-hidden="true"></span></button>
       <button class="brand-home" id="brandHome" type="button" aria-label="Umai Log 홈">Umai Log</button>
+      <button id="showSide" type="button" aria-label="사이드바 열기" aria-expanded="false" aria-controls="sidebar"><span class="sidebar-symbol" aria-hidden="true"></span></button>
     </div>
     <nav class="app-crumbs" id="crumbs" aria-label="현재 위치"></nav>
     <div class="appbar-right"><span class="status-dot" id="topStatus" role="status" hidden></span><div class="view-toolbar" id="toolbar" hidden></div></div>
@@ -514,7 +537,7 @@ function append(parent,...items){parent.append(...items.filter(Boolean));return 
 function field(name,input){return append(el('label','field'),el('span','field-label',name),input)}
 function input(value='',type='text'){const i=el('input');i.type=type;i.value=value;return i}
 const readingNumbers=[
-  ['fontSize','글자 크기',12,30,1,'px'],['nameSize','이름 크기',12,36,1,'px'],['lineHeight','줄 간격',1.2,3,.01,''],
+  ['fontSize','글자 크기',12,30,1,'px'],['nameSize','이름 크기',12,36,1,'px'],['avatarSize','프로필 이미지 크기',32,120,1,'px'],['lineHeight','줄 간격',1.2,3,.01,''],
   ['paragraphGap','문단 간격',4,32,1,'px'],['messageGap','대화 간격',8,64,1,'px'],
   ['readingWidth','본문 최대 너비',420,3000,1,'px']
 ];
@@ -581,11 +604,11 @@ function normalizeCover(c){
   return out;
 }
 const stockPalette={themeColor:'#424242',bg:'#f5f5f5',card:'#ffffff',text:'#282828',border:'#dedede',bubbleLeft:'#ffffff',bubbleRight:'#ededed',charColor:'#303030',userColor:'#555555'};
-const defaults={...stockPalette,paletteVersion:1,fontSize:18,nameSize:20,lineHeight:1.95,messageGap:28,readingWidth:850,fullReadingWidth:false,layoutVersion:4,paragraphGap:13,sidebarWidth:290,fontFamily:'system-ui',fontData:'',showAvatars:true,backdrop:{...backdropDefaults},siteHeader:{...coverDefaults,mode:'color'}};
+const defaults={...stockPalette,paletteVersion:1,fontSize:18,nameSize:20,avatarSize:64,lineHeight:1.95,messageGap:28,readingWidth:850,fullReadingWidth:false,layoutVersion:4,paragraphGap:13,sidebarWidth:290,fontFamily:'system-ui',fontData:'',showAvatars:true,backdrop:{...backdropDefaults},siteHeader:{...coverDefaults,mode:'color'}};
 function normalizeTheme(t){
   const out={...defaults};if(typeof t==='string')t={themeColor:t};if(!isRecord(t))return out;
   for(const key of ['themeColor','bg','card','text','border','bubbleLeft','bubbleRight','charColor','userColor'])if(typeof t[key]==='string'&&/^#[0-9a-f]{6}$/i.test(t[key]))out[key]=t[key];
-  for(const [key,min,max] of [['fontSize',12,30],['nameSize',12,36],['lineHeight',1.2,3],['messageGap',8,64],['readingWidth',420,3000],['paragraphGap',4,32],['sidebarWidth',210,480]])if((typeof t[key]==='number'||(typeof t[key]==='string'&&t[key].trim()!==''))&&Number.isFinite(Number(t[key])))out[key]=Math.min(max,Math.max(min,Number(t[key])));
+  for(const [key,min,max] of [['fontSize',12,30],['nameSize',12,36],['avatarSize',32,120],['lineHeight',1.2,3],['messageGap',8,64],['readingWidth',420,3000],['paragraphGap',4,32],['sidebarWidth',210,480]])if((typeof t[key]==='number'||(typeof t[key]==='string'&&t[key].trim()!==''))&&Number.isFinite(Number(t[key])))out[key]=Math.min(max,Math.max(min,Number(t[key])));
   if(['system-ui','serif','sans-serif','monospace','custom'].includes(t.fontFamily))out.fontFamily=t.fontFamily;
   if(typeof t.fontData==='string'&&/^data:(?:font\/[\w.+-]+|application\/(?:octet-stream|font-woff|x-font-ttf|x-font-opentype));base64,[A-Za-z0-9+/=]+$/i.test(t.fontData)&&t.fontData.length<1500000)out.fontData=t.fontData;
   if(typeof t.fullReadingWidth==='boolean')out.fullReadingWidth=t.fullReadingWidth;
@@ -674,7 +697,7 @@ const readingFamilies={
   'custom':'UmaiCustom, Pretendard, "Malgun Gothic", system-ui, sans-serif'
 };
 function applyReadingStyles(style,t){
-  for(const [k,css] of [['fontSize','--reading-size'],['nameSize','--reading-name-size'],['messageGap','--message-gap'],['paragraphGap','--paragraph-gap']])style.setProperty(css,t[k]+'px');
+  for(const [k,css] of [['fontSize','--reading-size'],['nameSize','--reading-name-size'],['avatarSize','--reading-avatar-size'],['messageGap','--message-gap'],['paragraphGap','--paragraph-gap']])style.setProperty(css,t[k]+'px');
   style.setProperty('--reading-width',t.fullReadingWidth?'100%':t.readingWidth+'px');
   style.setProperty('--reading-line',t.lineHeight);
   style.setProperty('--reading-font',readingFamilies[t.fontFamily]||readingFamilies['system-ui']);
@@ -1306,7 +1329,8 @@ function siteHeaderPicker(initial){
 }
 function readingDialog(){
   const baseline=rawTheme,settings=el('div','reading-controls'),temp=copy(theme),preview=el('div','reading-sample'),full=input('','checkbox');full.checked=temp.fullReadingWidth;
-  append(preview,append(el('div','sample-message'),el('div','sample-name','캐릭터'),append(el('div','sample-bubble'),renderReadingText('*창문 너머로 선선한 바람이 불어왔다.*\n\n“오늘은 천천히 걸어 볼까?”'))),append(el('div','sample-message right'),el('div','sample-name','유저'),append(el('div','sample-bubble'),renderReadingText('응, 좋아. 같이 가자.'))));
+  function sampleMessage(name,message,right=false){return append(el('div','sample-message'+(right?' right':'')),temp.showAvatars?avatar(name,''):null,append(el('div','sample-copy'),el('div','sample-name',name),append(el('div','sample-bubble'),renderReadingText(message))))}
+  append(preview,sampleMessage('캐릭터','*창문 너머로 선선한 바람이 불어왔다.*\n\n“오늘은 천천히 걸어 볼까?”'),sampleMessage('유저','응, 좋아. 같이 가자.',true));
   const controls=readingNumbers.map(spec=>{const control=numericSetting(spec,temp[spec[0]],n=>{temp[spec[0]]=n;applyReadingStyles(preview.style,temp)});settings.append(control.element);return control});
   const widthControl=controls.find(c=>c.key==='readingWidth');
   function syncWidth(){temp.fullReadingWidth=full.checked;widthControl.setDisabled(full.checked);applyReadingStyles(preview.style,temp)}
